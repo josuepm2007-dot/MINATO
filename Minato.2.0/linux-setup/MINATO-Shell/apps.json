@@ -1,0 +1,45 @@
+[
+  {
+    "name": "Spotify",
+    "icon": "spotify-client",
+    "command": [
+      "spotify"
+    ]
+  },
+  {
+    "name": "Konsole",
+    "icon": "utilities-terminal",
+    "command": [
+      "konsole"
+    ]
+  },
+  {
+    "name": "Visual Studio Code",
+    "icon": "vscode",
+    "command": [
+      "/usr/share/code/code"
+    ]
+  },
+  {
+    "command": [
+      "kate",
+      "-b"
+    ],
+    "icon": "kate",
+    "name": "Kate"
+  },
+  {
+    "name": "Configuración",
+    "icon": "preferences-system",
+    "command": [
+      "systemsettings"
+    ]
+  },
+  {
+    "command": [
+      "/snap/bin/firefox"
+    ],
+    "icon": "/snap/firefox/current/default256.png",
+    "name": "Firefox"
+  }
+]

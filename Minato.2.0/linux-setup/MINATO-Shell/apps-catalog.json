@@ -1,0 +1,428 @@
+[
+  {
+    "name": "Additional Drivers",
+    "icon": "jockey",
+    "command": [
+      "lxqt-sudo",
+      "/usr/bin/software-properties-qt",
+      "--open-tab=4"
+    ]
+  },
+  {
+    "name": "Ark",
+    "icon": "ark",
+    "command": [
+      "ark"
+    ]
+  },
+  {
+    "name": "Discover",
+    "icon": "plasmadiscover",
+    "command": [
+      "plasma-discover"
+    ]
+  },
+  {
+    "name": "Dolphin",
+    "icon": "org.kde.dolphin",
+    "command": [
+      "dolphin"
+    ]
+  },
+  {
+    "name": "Driver Manager",
+    "icon": "emblem-system-symbolic",
+    "command": [
+      "kubuntu-driver-manager"
+    ]
+  },
+  {
+    "name": "Elisa",
+    "icon": "elisa",
+    "command": [
+      "elisa"
+    ]
+  },
+  {
+    "name": "Emoji Selector",
+    "icon": "preferences-desktop-emoticons",
+    "command": [
+      "plasma-emojier"
+    ]
+  },
+  {
+    "name": "Firefox",
+    "icon": "/snap/firefox/current/default256.png",
+    "command": [
+      "/snap/bin/firefox"
+    ]
+  },
+  {
+    "name": "Gwenview",
+    "icon": "gwenview",
+    "command": [
+      "gwenview"
+    ]
+  },
+  {
+    "name": "Haruna",
+    "icon": "haruna",
+    "command": [
+      "haruna"
+    ]
+  },
+  {
+    "name": "Help Center",
+    "icon": "help-browser",
+    "command": [
+      "khelpcenter"
+    ]
+  },
+  {
+    "name": "ImageMagick (color depth=q16)",
+    "icon": "display-im7.q16",
+    "command": [
+      "/usr/bin/display-im7.q16",
+      "-nostdin"
+    ]
+  },
+  {
+    "name": "Info Center",
+    "icon": "hwinfo",
+    "command": [
+      "kinfocenter"
+    ]
+  },
+  {
+    "name": "Inkscape",
+    "icon": "org.inkscape.Inkscape",
+    "command": [
+      "inkscape"
+    ]
+  },
+  {
+    "name": "Kate",
+    "icon": "kate",
+    "command": [
+      "kate",
+      "-b"
+    ]
+  },
+  {
+    "name": "KCalc",
+    "icon": "accessories-calculator",
+    "command": [
+      "kcalc"
+    ]
+  },
+  {
+    "name": "KCharSelect",
+    "icon": "accessories-character-map",
+    "command": [
+      "kcharselect",
+      "--qwindowtitle"
+    ]
+  },
+  {
+    "name": "KDE Connect",
+    "icon": "kdeconnect",
+    "command": [
+      "kdeconnect-app"
+    ]
+  },
+  {
+    "name": "KDE Connect SMS",
+    "icon": "kdeconnect",
+    "command": [
+      "kdeconnect-sms"
+    ]
+  },
+  {
+    "name": "KDE Partition Manager",
+    "icon": "partitionmanager",
+    "command": [
+      "partitionmanager"
+    ]
+  },
+  {
+    "name": "KDE System Settings",
+    "icon": "preferences-system",
+    "command": [
+      "systemsettings"
+    ]
+  },
+  {
+    "name": "KMahjongg",
+    "icon": "kmahjongg",
+    "command": [
+      "kmahjongg",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "KMines",
+    "icon": "kmines",
+    "command": [
+      "kmines",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "Konsole",
+    "icon": "utilities-terminal",
+    "command": [
+      "konsole"
+    ]
+  },
+  {
+    "name": "KPatience",
+    "icon": "kpat",
+    "command": [
+      "kpat",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "KSudoku",
+    "icon": "ksudoku",
+    "command": [
+      "ksudoku",
+      "-qwindowicon",
+      "ksudoku",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "KSystemLog",
+    "icon": "utilities-log-viewer",
+    "command": [
+      "pkexec",
+      "env",
+      "DISPLAY=$DISPLAY",
+      "XAUTHORITY=$XAUTHORITY",
+      "QT_STYLE_OVERRIDE=Breeze",
+      "ksystemlog",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "Kvantum Manager",
+    "icon": "kvantum",
+    "command": [
+      "kvantummanager"
+    ]
+  },
+  {
+    "name": "KWalletManager",
+    "icon": "kwalletmanager",
+    "command": [
+      "kwalletmanager5"
+    ]
+  },
+  {
+    "name": "KWrite",
+    "icon": "kwrite",
+    "command": [
+      "kwrite"
+    ]
+  },
+  {
+    "name": "LibreOffice",
+    "icon": "libreoffice-startcenter",
+    "command": [
+      "libreoffice"
+    ]
+  },
+  {
+    "name": "LibreOffice Calc",
+    "icon": "libreoffice-calc",
+    "command": [
+      "libreoffice",
+      "--calc"
+    ]
+  },
+  {
+    "name": "LibreOffice Draw",
+    "icon": "libreoffice-draw",
+    "command": [
+      "libreoffice",
+      "--draw"
+    ]
+  },
+  {
+    "name": "LibreOffice Impress",
+    "icon": "libreoffice-impress",
+    "command": [
+      "libreoffice",
+      "--impress"
+    ]
+  },
+  {
+    "name": "LibreOffice Math",
+    "icon": "libreoffice-math",
+    "command": [
+      "libreoffice",
+      "--math"
+    ]
+  },
+  {
+    "name": "LibreOffice Writer",
+    "icon": "libreoffice-writer",
+    "command": [
+      "libreoffice",
+      "--writer"
+    ]
+  },
+  {
+    "name": "Manage Software",
+    "icon": "kubuntu-manage-software",
+    "command": [
+      "kubuntu-manage-software"
+    ]
+  },
+  {
+    "name": "Menu Editor",
+    "icon": "kmenuedit",
+    "command": [
+      "kmenuedit"
+    ]
+  },
+  {
+    "name": "NeoChat",
+    "icon": "org.kde.neochat",
+    "command": [
+      "neochat"
+    ]
+  },
+  {
+    "name": "Okular",
+    "icon": "okular",
+    "command": [
+      "okular"
+    ]
+  },
+  {
+    "name": "Qrca",
+    "icon": "org.kde.qrca",
+    "command": [
+      "qrca"
+    ]
+  },
+  {
+    "name": "Remmina",
+    "icon": "org.remmina.Remmina",
+    "command": [
+      "remmina-file-wrapper"
+    ]
+  },
+  {
+    "name": "Skanpage",
+    "icon": "skanpage",
+    "command": [
+      "skanpage"
+    ]
+  },
+  {
+    "name": "Software Sources",
+    "icon": "applications-other",
+    "command": [
+      "lxqt-sudo",
+      "-E",
+      "software-properties-qt"
+    ]
+  },
+  {
+    "name": "Spectacle",
+    "icon": "spectacle",
+    "command": [
+      "/usr/bin/spectacle"
+    ]
+  },
+  {
+    "name": "Spotify",
+    "icon": "spotify-client",
+    "command": [
+      "spotify",
+      "--disable-gpu"
+    ]
+  },
+  {
+    "name": "Startup Disk Creator",
+    "icon": "usb-creator-kde",
+    "command": [
+      "usb-creator-kde"
+    ]
+  },
+  {
+    "name": "Steam",
+    "icon": "steam",
+    "command": [
+      "/usr/games/steam"
+    ]
+  },
+  {
+    "name": "Synaptic Package Manager",
+    "icon": "synaptic",
+    "command": [
+      "synaptic-pkexec"
+    ]
+  },
+  {
+    "name": "System Monitor",
+    "icon": "utilities-system-monitor",
+    "command": [
+      "plasma-systemmonitor"
+    ]
+  },
+  {
+    "name": "System Settings",
+    "icon": "preferences-system",
+    "command": [
+      "systemsettings"
+    ]
+  },
+  {
+    "name": "Thunderbird Mail",
+    "icon": "/snap/thunderbird/current/meta/gui/thunderbird.png",
+    "command": [
+      "/snap/bin/thunderbird"
+    ]
+  },
+  {
+    "name": "UXTerm",
+    "icon": "mini.xterm",
+    "command": [
+      "uxterm"
+    ]
+  },
+  {
+    "name": "Visual Studio Code",
+    "icon": "vscode",
+    "command": [
+      "/usr/share/code/code"
+    ]
+  },
+  {
+    "name": "Welcome Center",
+    "icon": "start-here-kde-plasma",
+    "command": [
+      "plasma-welcome"
+    ]
+  },
+  {
+    "name": "WhatsApp",
+    "icon": "web-browser",
+    "command": [
+      "firefox",
+      "--new-window",
+      "https://web.whatsapp.com/"
+    ]
+  },
+  {
+    "name": "XTerm",
+    "icon": "mini.xterm",
+    "command": [
+      "xterm"
+    ]
+  }
+]
