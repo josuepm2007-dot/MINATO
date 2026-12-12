@@ -163,10 +163,30 @@ Item {
         mediaRunner.running = true
     }
 
-    ColumnLayout {
+    Rectangle {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        radius: 16
+        clip: true
+        color: "#0E0822"
+        border.width: 1
+        border.color: Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.72)
+
+        Image {
+            anchors.fill: parent
+            source: "musica.png"
+            fillMode: Image.PreserveAspectCrop
+            opacity: 0.34
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0.05, 0.03, 0.14, 0.56)
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 10
 
         // Top Bar: MPRIS Source + Visualizer Toggle + Sleep Timer
         GlassPanel {
@@ -569,5 +589,6 @@ Item {
                 }
             }
         }
+    }
     }
 }

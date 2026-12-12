@@ -253,10 +253,30 @@ Item {
         nmRunner.running = true
     }
 
-    RowLayout {
+    Rectangle {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        radius: 16
+        clip: true
+        color: "#0E0822"
+        border.width: 1
+        border.color: Qt.rgba(Theme.cyan.r, Theme.cyan.g, Theme.cyan.b, 0.72)
+
+        Image {
+            anchors.fill: parent
+            source: "wifi.png"
+            fillMode: Image.PreserveAspectCrop
+            opacity: 0.34
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0.05, 0.03, 0.14, 0.58)
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 10
 
         // Left Status & Telemetry Panel
         GlassPanel {
@@ -669,5 +689,6 @@ Item {
                 }
             }
         }
+    }
     }
 }

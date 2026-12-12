@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import "config"
 import "components"
 
@@ -169,36 +171,55 @@ Item {
         btRunner.running = true
     }
 
-    RowLayout {
+    Rectangle {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        radius: 16
+        clip: true
+        color: "#0E0822"
+        border.width: 1
+        border.color: Qt.rgba(Theme.cyan.r, Theme.cyan.g, Theme.cyan.b, 0.72)
 
-        // Left Panel: Power, Discoverable, Primary Connected, Scan
-        GlassPanel {
-            Layout.preferredWidth: 250
-            Layout.fillHeight: true
-            borderAccent: Theme.cyan
+        Image {
+            anchors.fill: parent
+            source: "blutu.png"
+            fillMode: Image.PreserveAspectCrop
+            opacity: 0.34
+        }
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 8
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0.05, 0.03, 0.14, 0.58)
+        }
 
-                Rectangle {
-                    Layout.alignment: Qt.AlignHCenter
-                    width: 84; height: 84; radius: 42
-                    color: Theme.bgElevated
-                    border.width: 2
-                    border.color: root.powered ? Theme.violet : Theme.textMuted
-                    Text {
-                        anchors.centerIn: parent
-                        text: "BT"
-                        color: root.powered ? Theme.cyan : Theme.textMuted
-                        font.pixelSize: 22; font.bold: true
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 10
+
+            // Left Panel: Power, Discoverable, Primary Connected, Scan
+            GlassPanel {
+                Layout.preferredWidth: 250
+                Layout.fillHeight: true
+                borderAccent: Theme.cyan
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 8
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        width: 84; height: 84; radius: 42
+                        color: root.powered ? Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.25) : Theme.bgElevated
+                        border.width: 2
+                        border.color: root.powered ? Theme.cyan : Theme.textMuted
+                        IconImage {
+                            anchors.centerIn: parent
+                            source: Quickshell.iconPath(root.powered ? "bluetooth-active" : "bluetooth-disabled")
+                            implicitSize: 38
+                        }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.togglePower() }
                     }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.togglePower() }
-                }
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -385,5 +406,6 @@ Item {
                 }
             }
         }
+    }
     }
 }

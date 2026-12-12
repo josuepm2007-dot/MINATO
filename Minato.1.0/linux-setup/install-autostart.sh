@@ -47,12 +47,12 @@ for f in OverviewTab.qml MusicTab.qml BrightnessTab.qml WifiTab.qml BluetoothTab
   fi
 done
 
-cp "$SCRIPT_DIR/start-minato.sh" "$TARGET_DIR/start-minato.sh"
-cp "$SCRIPT_DIR/MainDashboard.qml" "$TARGET_DIR/MainDashboard.qml"
-cp -f "$SCRIPT_DIR/modules/"*.qml "$TARGET_DIR/"
 mkdir -p "$TARGET_DIR/components" "$TARGET_DIR/config"
 cp -f "$SCRIPT_DIR/components/"*.qml "$TARGET_DIR/components/"
 cp -f "$SCRIPT_DIR/config/"* "$TARGET_DIR/config/"
+cp "$SCRIPT_DIR/start-minato.sh" "$TARGET_DIR/start-minato.sh"
+cp "$SCRIPT_DIR/MainDashboard.qml" "$TARGET_DIR/MainDashboard.qml"
+cp -f "$SCRIPT_DIR/modules/"*.qml "$TARGET_DIR/"
 chmod +x "$TARGET_DIR/start-minato.sh"
 chmod +x "$TARGET_DIR"/*.sh "$TARGET_DIR"/scripts/*.sh "$TARGET_DIR"/dock-manager.py 2>/dev/null || true
 

@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import "config"
 import "components"
 
@@ -21,12 +23,12 @@ Item {
     property bool darkMode: true
     property bool dockAutoHide: false
     property bool dashboardPinned: false
+    property string selectedWall: "fondo.jpg"
     property string statusHint: ""
 
     signal dockAutoHideToggled(bool enabled)
     signal dashboardPinnedToggled(bool pinned)
 
-    // Real systemd-inhibit lock while Modo Cafeína is active
     Process {
         id: caffeineInhibitor
         command: [
@@ -51,7 +53,6 @@ Item {
         running: false
     }
 
-    // Read real hardware & Kubuntu session states
     Process {
         id: stateReader
         command: [
@@ -166,14 +167,15 @@ Item {
         actionRunner.running = true
     }
 
-    function cycleWallpaper() {
+    function applyWallpaperFile(fileName) {
+        root.selectedWall = fileName
         actionRunner.command = [
             "sh", "-c",
-            "WALL=$(find \"$HOME/Pictures\" /usr/share/wallpapers -type f \\( -iname '*.jpg' -o -iname '*.png' \\) 2>/dev/null | shuf -n 1); " +
-            "[ -n \"$WALL\" ] && plasma-apply-wallpaperimage \"$WALL\" 2>/dev/null || true"
+            "WALL=\"$HOME/Desktop/MINATO/MINATO-Shell/" + fileName + "\"; " +
+            "[ -f \"$WALL\" ] && plasma-apply-wallpaperimage \"$WALL\" 2>/dev/null || true"
         ]
         actionRunner.running = true
-        root.statusHint = "Fondo de escritorio actualizado"
+        root.statusHint = "Fondo aplicado: " + fileName
     }
 
     function cleanUserCache() {
@@ -200,603 +202,471 @@ Item {
         detachedLauncher.running = true
     }
 
-    RowLayout {
+    Rectangle {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        radius: 16
+        clip: true
+        color: "#0E0822"
+        border.width: 1
+        border.color: Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.65)
 
-        // Left Column: Energía + BOE 3550 + Hardware XTRATECH
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+        Image {
+            anchors.fill: parent
+            source: "fondo.jpg"
+            fillMode: Image.PreserveAspectCrop
+            opacity: 0.34
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0.05, 0.03, 0.14, 0.56)
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 11
             spacing: 10
 
-            // Card 1: Energía i3-1215U + Frecuencia BOE 3550
-            GlassPanel {
+            // Left Column: Energía + Hardware XTRATECH
+            ColumnLayout {
                 Layout.fillWidth: true
-                implicitHeight: 158
-                borderAccent: Theme.cyan
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                spacing: 8
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 8
+                // Card 1: Energía y Panel BOE
+                GlassPanel {
+                    Layout.fillWidth: true
+                    implicitHeight: 158
+                    cornerRadius: 18
+                    surfaceOpacity: 0.72
+                    borderAccent: Theme.cyan
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            text: "Energía y Panel BOE"
-                            color: Theme.textPrimary
-                            font.pixelSize: 13
-                            font.bold: true
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 8
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            IconImage { source: Quickshell.iconPath("preferences-system-power-management"); implicitSize: 16 }
+                            Text { text: "Energía y Panel BOE"; color: Theme.textPrimary; font.pixelSize: 13; font.bold: true }
+                            Item { Layout.fillWidth: true }
+                            Text { text: "i3-1215U · 57 Wh"; color: Theme.textMuted; font.pixelSize: 10 }
                         }
-                        Item { Layout.fillWidth: true }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Repeater {
+                                model: [
+                                    { key: "performance", label: "Rendimiento", hint: "Máximo i3" },
+                                    { key: "balanced", label: "Equilibrado", hint: "Diario" },
+                                    { key: "power-saver", label: "Ahorro", hint: "Batería" }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    height: 46
+                                    radius: 10
+                                    color: root.energyProfile === modelData.key ? Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.28) : Qt.rgba(1, 1, 1, 0.06)
+                                    border.width: 1
+                                    border.color: root.energyProfile === modelData.key ? Theme.cyan : Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.4)
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 1
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label; color: Theme.textPrimary; font.pixelSize: 11; font.bold: true }
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.hint; color: root.energyProfile === modelData.key ? Theme.cyan : Theme.textMuted; font.pixelSize: 9 }
+                                    }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setEnergyProfile(modelData.key) }
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            IconImage { source: Quickshell.iconPath("video-display"); implicitSize: 16 }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Text { text: "Frecuencia 1080p (" + root.edpOutput + ")"; color: Theme.textPrimary; font.pixelSize: 11.5; font.bold: true }
+                                Text { text: root.refreshRateHz === 60 ? "60 Hz · Fluidez estándar" : "48 Hz · Ahorro batería"; color: Theme.textMuted; font.pixelSize: 9.5 }
+                            }
+                            Repeater {
+                                model: [60, 48]
+                                delegate: Rectangle {
+                                    required property int modelData
+                                    width: 50; height: 26; radius: 8
+                                    color: root.refreshRateHz === modelData ? Qt.rgba(Theme.cyan.r, Theme.cyan.g, Theme.cyan.b, 0.22) : Theme.bgElevated
+                                    border.width: 1
+                                    border.color: root.refreshRateHz === modelData ? Theme.cyan : Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.45)
+                                    Text { anchors.centerIn: parent; text: modelData + " Hz"; color: Theme.textPrimary; font.pixelSize: 10.5; font.bold: true }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setRefreshRate(modelData) }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Card 2: Hardware XTRATECH
+                GlassPanel {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    cornerRadius: 18
+                    surfaceOpacity: 0.72
+                    borderAccent: Theme.violet
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 7
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            IconImage { source: Quickshell.iconPath("input-keyboard"); implicitSize: 16 }
+                            Text { text: "Hardware XTRATECH"; color: Theme.textPrimary; font.pixelSize: 13; font.bold: true }
+                            Item { Layout.fillWidth: true }
+                            Text { text: root.hasKbdBacklight ? "LED detectado" : "Tecla Fn"; color: Theme.cyan; font.pixelSize: 10 }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            opacity: root.hasKbdBacklight ? 1.0 : 0.45
+                            Repeater {
+                                model: [
+                                    { lvl: 0, label: "Apagado" },
+                                    { lvl: 1, label: "50%" },
+                                    { lvl: 2, label: "100%" }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    height: 28; radius: 8
+                                    color: root.kbdLevel === modelData.lvl ? Qt.rgba(Theme.cyan.r, Theme.cyan.g, Theme.cyan.b, 0.22) : Theme.bgElevated
+                                    border.width: 1
+                                    border.color: root.kbdLevel === modelData.lvl ? Theme.cyan : Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.45)
+                                    Text { anchors.centerIn: parent; text: modelData.label; color: Theme.textPrimary; font.pixelSize: 11; font.bold: root.kbdLevel === modelData.lvl }
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setKbdBacklight(modelData.lvl) }
+                                }
+                            }
+                        }
+
+                        // Touchpad Pill Toggle
+                        RowLayout {
+                            Layout.fillWidth: true
+                            IconImage { source: Quickshell.iconPath("input-touchpad"); implicitSize: 18 }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Text { text: "Touchpad integrado"; color: Theme.textPrimary; font.pixelSize: 12; font.bold: true }
+                                Text { text: root.touchpadEnabled ? "Activo en KWin Wayland" : "Desactivado"; color: Theme.textMuted; font.pixelSize: 10 }
+                            }
+                            Rectangle {
+                                width: 40; height: 22; radius: 11
+                                color: root.touchpadEnabled ? "#B84DFF" : "#2B244A"
+                                border.width: 1; border.color: root.touchpadEnabled ? "#00E5FF" : "#554D7A"
+                                Rectangle {
+                                    width: 16; height: 16; radius: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: root.touchpadEnabled ? 20 : 3
+                                    color: "#FFFFFF"
+                                    Behavior on x { NumberAnimation { duration: 140 } }
+                                }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleTouchpad() }
+                            }
+                        }
+
+                        // Tap-to-Click Pill Toggle
+                        RowLayout {
+                            Layout.fillWidth: true
+                            opacity: root.touchpadEnabled ? 1.0 : 0.45
+                            IconImage { source: Quickshell.iconPath("input-mouse"); implicitSize: 18 }
+                            Text { Layout.fillWidth: true; text: "Tocar para hacer clic (Tap)"; color: Theme.textPrimary; font.pixelSize: 11.5 }
+                            Rectangle {
+                                width: 40; height: 22; radius: 11
+                                color: (root.touchpadEnabled && root.touchpadTap) ? "#B84DFF" : "#2B244A"
+                                border.width: 1; border.color: (root.touchpadEnabled && root.touchpadTap) ? "#00E5FF" : "#554D7A"
+                                Rectangle {
+                                    width: 16; height: 16; radius: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: (root.touchpadEnabled && root.touchpadTap) ? 20 : 3
+                                    color: "#FFFFFF"
+                                    Behavior on x { NumberAnimation { duration: 140 } }
+                                }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleTouchpadTap() }
+                            }
+                        }
+
+                        // Modo Cafeína Pill Toggle
+                        RowLayout {
+                            Layout.fillWidth: true
+                            IconImage { source: Quickshell.iconPath("caffeine"); implicitSize: 18 }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Text { text: "Modo Cafeína"; color: Theme.textPrimary; font.pixelSize: 12; font.bold: true }
+                                Text { text: root.caffeineOn ? "Evitando suspensión (systemd-inhibit)" : "Suspensión automática normal"; color: root.caffeineOn ? Theme.emerald : Theme.textMuted; font.pixelSize: 10 }
+                            }
+                            Rectangle {
+                                width: 40; height: 22; radius: 11
+                                color: root.caffeineOn ? "#B84DFF" : "#2B244A"
+                                border.width: 1; border.color: root.caffeineOn ? "#00E5FF" : "#554D7A"
+                                Rectangle {
+                                    width: 16; height: 16; radius: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: root.caffeineOn ? 20 : 3
+                                    color: "#FFFFFF"
+                                    Behavior on x { NumberAnimation { duration: 140 } }
+                                }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.caffeineOn = !root.caffeineOn }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Right Column: Personalización MINATO + Mantenimiento Kubuntu
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                spacing: 8
+
+                // Card 3: Apariencia + Miniaturas de Fondo
+                GlassPanel {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    cornerRadius: 18
+                    surfaceOpacity: 0.72
+                    borderAccent: Theme.magenta
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 8
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            IconImage { source: Quickshell.iconPath("preferences-desktop-theme"); implicitSize: 16 }
+                            Text { text: "Personalización MINATO"; color: Theme.textPrimary; font.pixelSize: 13; font.bold: true }
+                            Item { Layout.fillWidth: true }
+                            Rectangle {
+                                width: 78; height: 26; radius: 8
+                                color: Qt.rgba(Theme.violet.r, Theme.violet.g, Theme.violet.b, 0.25)
+                                border.width: 1; border.color: root.darkMode ? Theme.violet : Theme.cyan
+                                Text { anchors.centerIn: parent; text: root.darkMode ? "Oscuro" : "Claro"; color: Theme.textPrimary; font.pixelSize: 11; font.bold: true }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleTheme() }
+                            }
+                        }
+
+                        // Visual 3x2 Wallpaper Grid using local MINATO-Shell assets
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 3
+                            rowSpacing: 6
+                            columnSpacing: 6
+
+                            Repeater {
+                                model: [
+                                    { file: "fondo.jpg", name: "Nocturno" },
+                                    { file: "brillo_fondo.jpg", name: "Aurora" },
+                                    { file: "musica.png", name: "Neon" },
+                                    { file: "brillo.png", name: "Solar" },
+                                    { file: "wifi.png", name: "Ondas" },
+                                    { file: "blutu.png", name: "Pulso" }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    height: 44
+                                    radius: 9
+                                    clip: true
+                                    border.width: root.selectedWall === modelData.file ? 2 : 1
+                                    border.color: root.selectedWall === modelData.file ? Theme.cyan : Qt.rgba(1, 1, 1, 0.2)
+
+                                    Image {
+                                        anchors.fill: parent
+                                        source: modelData.file
+                                        fillMode: Image.PreserveAspectCrop
+                                    }
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        gradient: Gradient {
+                                            GradientStop { position: 0.0; color: "transparent" }
+                                            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.72) }
+                                        }
+                                    }
+                                    Text {
+                                        anchors.bottom: parent.bottom
+                                        anchors.left: parent.left
+                                        anchors.margins: 5
+                                        text: modelData.name
+                                        color: "#FFFFFF"
+                                        font.pixelSize: 9.5
+                                        font.bold: true
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.applyWallpaperFile(modelData.file)
+                                    }
+                                }
+                            }
+                        }
+
+                        // Auto-ocultar Dock Pill Toggle
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Text { text: "Auto-ocultar Dock"; color: Theme.textPrimary; font.pixelSize: 12; font.bold: true }
+                                Text { text: "Mostrar Dock solo al bajar puntero"; color: Theme.textMuted; font.pixelSize: 9.5 }
+                            }
+                            Rectangle {
+                                width: 40; height: 22; radius: 11
+                                color: root.dockAutoHide ? "#B84DFF" : "#2B244A"
+                                border.width: 1; border.color: root.dockAutoHide ? "#00E5FF" : "#554D7A"
+                                Rectangle {
+                                    width: 16; height: 16; radius: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: root.dockAutoHide ? 20 : 3
+                                    color: "#FFFFFF"
+                                    Behavior on x { NumberAnimation { duration: 140 } }
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        root.dockAutoHide = !root.dockAutoHide
+                                        root.dockAutoHideToggled(root.dockAutoHide)
+                                    }
+                                }
+                            }
+                        }
+
+                        // Mantener panel fijo Pill Toggle
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Text { text: "Mantener panel fijo"; color: Theme.textPrimary; font.pixelSize: 12; font.bold: true }
+                                Text { text: "No cerrar al mover el puntero fuera"; color: Theme.textMuted; font.pixelSize: 9.5 }
+                            }
+                            Rectangle {
+                                width: 40; height: 22; radius: 11
+                                color: root.dashboardPinned ? "#B84DFF" : "#2B244A"
+                                border.width: 1; border.color: root.dashboardPinned ? "#00E5FF" : "#554D7A"
+                                Rectangle {
+                                    width: 16; height: 16; radius: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: root.dashboardPinned ? 20 : 3
+                                    color: "#FFFFFF"
+                                    Behavior on x { NumberAnimation { duration: 140 } }
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        root.dashboardPinned = !root.dashboardPinned
+                                        root.dashboardPinnedToggled(root.dashboardPinned)
+                                    }
+                                }
+                            }
+                        }
+
                         Text {
-                            text: "i3-1215U · 57 Wh"
-                            color: Theme.textMuted
+                            visible: root.statusHint.length > 0
+                            text: root.statusHint
+                            color: Theme.cyan
                             font.pixelSize: 10
                         }
                     }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-                        Repeater {
-                            model: [
-                                { key: "performance", label: "Rendimiento", hint: "Máximo i3" },
-                                { key: "balanced", label: "Equilibrado", hint: "Diario" },
-                                { key: "power-saver", label: "Ahorro", hint: "Batería" }
-                            ]
-                            delegate: GlassPanel {
-                                required property var modelData
-                                Layout.fillWidth: true
-                                height: 48
-                                cornerRadius: 9
-                                borderAccent: root.energyProfile === modelData.key ? Theme.cyan : Theme.violet
-                                ColumnLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 1
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: modelData.label
-                                        color: Theme.textPrimary
-                                        font.pixelSize: 11
-                                        font.bold: root.energyProfile === modelData.key
-                                    }
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: modelData.hint
-                                        color: Theme.textMuted
-                                        font.pixelSize: 9
-                                    }
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.setEnergyProfile(modelData.key)
-                                }
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-                            Text {
-                                text: "Frecuencia 1080p (" + root.edpOutput + ")"
-                                color: Theme.textPrimary
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
-                            Text {
-                                text: root.refreshRateHz === 60 ? "60 Hz · Fluidez estándar" : "48 Hz · Ahorro de batería"
-                                color: Theme.textMuted
-                                font.pixelSize: 10
-                            }
-                        }
-                        Repeater {
-                            model: [60, 48]
-                            delegate: GlassPanel {
-                                required property int modelData
-                                width: 52
-                                height: 26
-                                cornerRadius: 8
-                                borderAccent: root.refreshRateHz === modelData ? Theme.cyan : Theme.violet
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: modelData + " Hz"
-                                    color: Theme.textPrimary
-                                    font.pixelSize: 10
-                                    font.bold: root.refreshRateHz === modelData
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.setRefreshRate(modelData)
-                                }
-                            }
-                        }
-                    }
                 }
-            }
 
-            // Card 2: Hardware XTRATECH
-            GlassPanel {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                borderAccent: Theme.violet
+                // Card 4: Mantenimiento Kubuntu
+                GlassPanel {
+                    Layout.fillWidth: true
+                    implicitHeight: 132
+                    cornerRadius: 18
+                    surfaceOpacity: 0.72
+                    borderAccent: Theme.cyan
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 8
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 8
 
-                    Text {
-                        text: "Hardware XTRATECH"
-                        color: Theme.textPrimary
-                        font.pixelSize: 13
-                        font.bold: true
-                    }
-
-                    // Keyboard backlight (auto-detected)
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            text: "Luz de teclado"
-                            color: Theme.textSecondary
-                            font.pixelSize: 11
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: root.hasKbdBacklight ? (root.kbdLevel === 0 ? "Off" : (root.kbdLevel === 1 ? "50%" : "100%")) : "Tecla Fn"
-                            color: Theme.cyan
-                            font.pixelSize: 11
-                            font.bold: true
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-                        opacity: root.hasKbdBacklight ? 1.0 : 0.45
-                        Repeater {
-                            model: [
-                                { lvl: 0, label: "Apagado" },
-                                { lvl: 1, label: "50%" },
-                                { lvl: 2, label: "100%" }
-                            ]
-                            delegate: GlassPanel {
-                                required property var modelData
-                                Layout.fillWidth: true
-                                height: 28
-                                cornerRadius: 8
-                                borderAccent: root.kbdLevel === modelData.lvl ? Theme.cyan : Theme.violet
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: modelData.label
-                                    color: Theme.textPrimary
-                                    font.pixelSize: 11
-                                    font.bold: root.kbdLevel === modelData.lvl
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.setKbdBacklight(modelData.lvl)
-                                }
-                            }
-                        }
-                    }
-
-                    // Touchpad toggle
-                    RowLayout {
-                        Layout.fillWidth: true
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-                            Text {
-                                text: "Touchpad integrado"
-                                color: Theme.textPrimary
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
-                            Text {
-                                text: root.touchpadEnabled ? "Activo en KWin Wayland" : "Desactivado"
-                                color: Theme.textMuted
-                                font.pixelSize: 10
-                            }
-                        }
-                        GlassPanel {
-                            width: 72
-                            height: 26
-                            cornerRadius: 13
-                            borderAccent: root.touchpadEnabled ? Theme.cyan : Theme.danger
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.touchpadEnabled ? "Activo" : "Off"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.toggleTouchpad()
-                            }
-                        }
-                    }
-
-                    // Tap-to-Click toggle
-                    RowLayout {
-                        Layout.fillWidth: true
-                        opacity: root.touchpadEnabled ? 1.0 : 0.45
-                        Text {
-                            Layout.fillWidth: true
-                            text: "Tocar para hacer clic (Tap)"
-                            color: Theme.textPrimary
-                            font.pixelSize: 11
-                        }
-                        GlassPanel {
-                            width: 72
-                            height: 26
-                            cornerRadius: 13
-                            borderAccent: root.touchpadTap ? Theme.violet : Theme.textMuted
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.touchpadTap ? "Sí" : "No"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.toggleTouchpadTap()
-                            }
-                        }
-                    }
-
-                    // Modo Cafeína
-                    RowLayout {
-                        Layout.fillWidth: true
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-                            Text {
-                                text: "Modo Cafeína"
-                                color: Theme.textPrimary
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
-                            Text {
-                                text: root.caffeineOn ? "Evitando suspensión (systemd-inhibit)" : "Suspensión automática normal"
-                                color: Theme.textMuted
-                                font.pixelSize: 10
-                            }
-                        }
-                        GlassPanel {
-                            width: 72
-                            height: 26
-                            cornerRadius: 13
-                            borderAccent: root.caffeineOn ? Theme.emerald : Theme.violet
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.caffeineOn ? "Activo" : "Off"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.caffeineOn = !root.caffeineOn
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Right Column: Personalización MINATO + Mantenimiento Kubuntu
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 10
-
-            // Card 3: Apariencia y Shell MINATO
-            GlassPanel {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                borderAccent: Theme.magenta
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            text: "Personalización MINATO"
-                            color: Theme.textPrimary
-                            font.pixelSize: 13
-                            font.bold: true
-                        }
-                        Item { Layout.fillWidth: true }
-                        GlassPanel {
-                            width: 82
-                            height: 28
-                            cornerRadius: 8
-                            borderAccent: root.darkMode ? Theme.violet : Theme.cyan
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.darkMode ? "Oscuro" : "Claro"
-                                color: Theme.textPrimary
-                                font.pixelSize: 11
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.toggleTheme()
-                            }
-                        }
-                    }
-
-                    // Quick wallpaper switcher
-                    GlassPanel {
-                        Layout.fillWidth: true
-                        height: 44
-                        cornerRadius: 10
-                        borderAccent: Theme.cyan
                         RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            Text {
-                                Layout.fillWidth: true
-                                text: "Cambiar fondo de pantalla"
-                                color: Theme.textPrimary
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
-                            Text {
-                                text: "Rotar"
-                                color: Theme.cyan
-                                font.pixelSize: 11
-                                font.bold: true
-                            }
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.cycleWallpaper()
-                        }
-                    }
-
-                    // Auto-ocultar Dock
-                    RowLayout {
-                        Layout.fillWidth: true
-                        ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 1
-                            Text {
-                                text: "Auto-ocultar Dock"
-                                color: Theme.textPrimary
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
-                            Text {
-                                text: "Mostrar Dock solo al bajar el puntero"
-                                color: Theme.textMuted
-                                font.pixelSize: 10
-                            }
+                            IconImage { source: Quickshell.iconPath("preferences-system"); implicitSize: 16 }
+                            Text { text: "Mantenimiento Kubuntu"; color: Theme.textPrimary; font.pixelSize: 13; font.bold: true }
+                            Item { Layout.fillWidth: true }
+                            Text { text: root.freeDiskLabel; color: Theme.emerald; font.pixelSize: 11; font.bold: true }
                         }
-                        GlassPanel {
-                            width: 72
-                            height: 26
-                            cornerRadius: 13
-                            borderAccent: root.dockAutoHide ? Theme.cyan : Theme.violet
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.dockAutoHide ? "Sí" : "No"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.dockAutoHide = !root.dockAutoHide
-                                    root.dockAutoHideToggled(root.dockAutoHide)
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            Repeater {
+                                model: [
+                                    { key: "suspend", label: "Suspender", icon: "system-suspend", col: Theme.cyan },
+                                    { key: "reload", label: "Recargar", icon: "view-refresh", col: Theme.violet },
+                                    { key: "clean", label: "Limpiar", icon: "edit-clear", col: Theme.magenta },
+                                    { key: "info", label: "Info PC", icon: "hwinfo", col: Theme.emerald }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    height: 38
+                                    radius: 10
+                                    color: Qt.rgba(1, 1, 1, 0.06)
+                                    border.width: 1
+                                    border.color: Qt.rgba(modelData.col.r, modelData.col.g, modelData.col.b, 0.65)
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 1
+                                        IconImage { anchors.horizontalCenter: parent.horizontalCenter; source: Quickshell.iconPath(modelData.icon); implicitSize: 14 }
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label; color: Theme.textPrimary; font.pixelSize: 9.5; font.bold: true }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (modelData.key === "suspend") root.suspendLaptop()
+                                            else if (modelData.key === "reload") root.reloadShell()
+                                            else if (modelData.key === "clean") root.cleanUserCache()
+                                            else root.launchApp("kinfocenter")
+                                        }
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    // Mantener panel fijo
-                    RowLayout {
-                        Layout.fillWidth: true
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-                            Text {
-                                text: "Mantener panel fijo"
-                                color: Theme.textPrimary
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
-                            Text {
-                                text: "No cerrar al mover el puntero fuera"
-                                color: Theme.textMuted
-                                font.pixelSize: 10
-                            }
-                        }
-                        GlassPanel {
-                            width: 72
-                            height: 26
-                            cornerRadius: 13
-                            borderAccent: root.dashboardPinned ? Theme.magenta : Theme.violet
-                            Text {
-                                anchors.centerIn: parent
-                                text: root.dashboardPinned ? "Fijo" : "Auto"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.dashboardPinned = !root.dashboardPinned
-                                    root.dashboardPinnedToggled(root.dashboardPinned)
-                                }
-                            }
-                        }
-                    }
-
-                    Text {
-                        visible: root.statusHint.length > 0
-                        text: root.statusHint
-                        color: Theme.cyan
-                        font.pixelSize: 10
-                    }
-
-                    Item { Layout.fillHeight: true }
-                }
-            }
-
-            // Card 4: Mantenimiento Kubuntu (59.5 GB SSD)
-            GlassPanel {
-                Layout.fillWidth: true
-                implicitHeight: 132
-                borderAccent: Theme.cyan
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 8
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            text: "Mantenimiento Kubuntu"
-                            color: Theme.textPrimary
-                            font.pixelSize: 13
-                            font.bold: true
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: root.freeDiskLabel
-                            color: Theme.emerald
-                            font.pixelSize: 11
-                            font.bold: true
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-
-                        GlassPanel {
+                        Rectangle {
                             Layout.fillWidth: true
                             height: 36
-                            cornerRadius: 9
-                            borderAccent: Theme.cyan
-                            Text {
+                            radius: 10
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: Theme.violet }
+                                GradientStop { position: 1.0; color: Theme.cyan }
+                            }
+                            Row {
                                 anchors.centerIn: parent
-                                text: "Suspender"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
+                                spacing: 6
+                                IconImage { source: Quickshell.iconPath("preferences-system"); implicitSize: 15; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: "Configuración completa de KDE"; color: "#FFFFFF"; font.pixelSize: 12; font.bold: true; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.suspendLaptop()
+                                onClicked: root.launchApp("systemsettings")
                             }
-                        }
-
-                        GlassPanel {
-                            Layout.fillWidth: true
-                            height: 36
-                            cornerRadius: 9
-                            borderAccent: Theme.violet
-                            Text {
-                                anchors.centerIn: parent
-                                text: "Recargar"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.reloadShell()
-                            }
-                        }
-
-                        GlassPanel {
-                            Layout.fillWidth: true
-                            height: 36
-                            cornerRadius: 9
-                            borderAccent: Theme.magenta
-                            Text {
-                                anchors.centerIn: parent
-                                text: "Limpiar"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.cleanUserCache()
-                            }
-                        }
-
-                        GlassPanel {
-                            Layout.fillWidth: true
-                            height: 36
-                            cornerRadius: 9
-                            borderAccent: Theme.emerald
-                            Text {
-                                anchors.centerIn: parent
-                                text: "Info PC"
-                                color: Theme.textPrimary
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.launchApp("kinfocenter")
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 36
-                        radius: 10
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: Theme.violet }
-                            GradientStop { position: 1.0; color: Theme.cyan }
-                        }
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Configuración completa de KDE"
-                            color: "#FFFFFF"
-                            font.pixelSize: 12
-                            font.bold: true
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.launchApp("systemsettings")
                         }
                     }
                 }
