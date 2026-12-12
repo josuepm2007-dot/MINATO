@@ -1,0 +1,5 @@
+{
+  "name": "MINATO Shell",
+  "description": "Neon-glass desktop shell and Control Center featuring workspaces, interactive dock, media player, brightness & night light, Wi-Fi, and Bluetooth management.",
+  "requestFramePermissions": []
+}

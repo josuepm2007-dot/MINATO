@@ -1,0 +1,14 @@
+[Unit]
+Description=MINATO Desktop Shell (Quickshell)
+After=plasma-workspace.target
+PartOf=plasma-workspace.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Desktop/MINATO/MINATO-Shell
+ExecStart=%h/Desktop/MINATO/MINATO-Shell/start-minato.sh
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=plasma-workspace.target
