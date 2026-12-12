@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../config"
-import "../components"
+import "config"
+import "components"
 
 Item {
     id: root

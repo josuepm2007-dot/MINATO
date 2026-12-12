@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../config"
-import "../components"
+import "config"
+import "components"
 
 Item {
     id: root
@@ -20,7 +20,7 @@ Item {
     property bool caffeineOn: false
     property bool darkMode: true
     property bool dockAutoHide: false
-    property bool dashboardPinned: true
+    property bool dashboardPinned: false
     property string statusHint: ""
 
     signal dockAutoHideToggled(bool enabled)

@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../config"
-import "../components"
+import "config"
+import "components"
 
 Item {
     id: root
@@ -57,7 +57,8 @@ Item {
         id: lyricsReader
         command: [
             "sh", "-c",
-            "SCRIPT=\"$HOME/Desktop/MINATO/MINATO-Shell/scripts/get-lyrics.sh\"; " +
+            "SCRIPT=\"$HOME/Desktop/MINATO/MINATO-Shell/get-lyrics.sh\"; " +
+            "[ ! -x \"$SCRIPT\" ] && SCRIPT=\"$HOME/Desktop/MINATO/MINATO-Shell/scripts/get-lyrics.sh\"; " +
             "if [ -x \"$SCRIPT\" ]; then \"$SCRIPT\" \"" + root.trackArtist + "\" \"" + root.trackTitle + "\" | head -n 1; fi"
         ]
         running: false

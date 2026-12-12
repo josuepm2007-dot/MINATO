@@ -38,11 +38,21 @@ if ! command -v quickshell >/dev/null 2>&1; then
   exit 1
 fi
 
+# Respaldo seguro antes de copiar módulos nuevos a la raíz de MINATO-Shell
+BACKUP_DIR="$TARGET_DIR/backup-pre-1.0-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BACKUP_DIR"
+for f in OverviewTab.qml MusicTab.qml BrightnessTab.qml WifiTab.qml BluetoothTab.qml SettingsTab.qml MainDashboard.qml start-minato.sh; do
+  if [ -f "$TARGET_DIR/$f" ]; then
+    cp "$TARGET_DIR/$f" "$BACKUP_DIR/$f"
+  fi
+done
+
 cp "$SCRIPT_DIR/start-minato.sh" "$TARGET_DIR/start-minato.sh"
-mkdir -p "$TARGET_DIR/modules" "$TARGET_DIR/components" "$TARGET_DIR/config"
-cp -f "$SCRIPT_DIR/modules/"*.qml "$TARGET_DIR/modules/"
+cp "$SCRIPT_DIR/MainDashboard.qml" "$TARGET_DIR/MainDashboard.qml"
+cp -f "$SCRIPT_DIR/modules/"*.qml "$TARGET_DIR/"
+mkdir -p "$TARGET_DIR/components" "$TARGET_DIR/config"
 cp -f "$SCRIPT_DIR/components/"*.qml "$TARGET_DIR/components/"
-cp -f "$SCRIPT_DIR/config/"*.qml "$TARGET_DIR/config/"
+cp -f "$SCRIPT_DIR/config/"* "$TARGET_DIR/config/"
 chmod +x "$TARGET_DIR/start-minato.sh"
 chmod +x "$TARGET_DIR"/*.sh "$TARGET_DIR"/scripts/*.sh "$TARGET_DIR"/dock-manager.py 2>/dev/null || true
 
@@ -71,7 +81,9 @@ EOF
 
 systemctl --user daemon-reload
 systemctl --user enable --now minato-shell.service
+systemctl --user restart minato-shell.service
 
-echo "Listo: MINATO Shell quedó configurado para arrancar automáticamente al encender e iniciar sesión."
+echo "Listo: MINATO 1.0 instalado y ejecutándose."
+echo "Respaldo anterior guardado en: $BACKUP_DIR"
 echo "Carpeta activa: $TARGET_DIR"
 echo "Ver logs en vivo: journalctl --user -u minato-shell.service -f"
