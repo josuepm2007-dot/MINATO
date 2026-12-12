@@ -1,0 +1,247 @@
+import QtQuick
+import QtQuick.Controls
+import Quickshell
+import Quickshell.Io
+
+Popup {
+    id: root
+
+    property var hostWindow
+
+    width: 340
+    height: 260
+    x: hostWindow ? hostWindow.width - width - 24 : 0
+    y: 58
+
+    modal: false
+    focus: false
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    padding: 0
+
+    background: Rectangle {
+        radius: 20
+        color: "#E6101424"
+        border.width: 1
+        border.color: "#665D8FE8"
+    }
+
+    Process {
+        id: brightnessReader
+        command: [
+            "bash", "-lc",
+            "qdbus6 org.kde.org_kde_powerdevil /org/kde/ScreenBrightness/display0 org.freedesktop.DBus.Properties.Get org.kde.ScreenBrightness.Display Brightness"
+        ]
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var current = Number(text.trim())
+                if (!isNaN(current))
+                    brightnessSlider.value = current / 100
+            }
+        }
+    }
+
+    Column {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 15
+
+        Row {
+            width: parent.width
+            spacing: 8
+
+            Text {
+                text: "CONTROL CENTER"
+                color: "#EAF3FF"
+                font.pixelSize: 15
+                font.bold: true
+                font.letterSpacing: 2
+            }
+
+            Item { width: 1; height: 1 }
+
+            Text {
+                text: "MINATO"
+                color: "#69C8FF"
+                font.pixelSize: 10
+                font.bold: true
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: "#334C75A8"
+        }
+
+        Row {
+            width: parent.width
+            spacing: 10
+
+            Text {
+                text: "☼"
+                color: "#8CCFFF"
+                font.pixelSize: 22
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Column {
+                width: parent.width - 35
+                spacing: 5
+
+                Row {
+                    width: parent.width
+
+                    Text {
+                        text: "Brillo"
+                        color: "#EAF3FF"
+                        font.pixelSize: 13
+                    }
+
+                    Item { width: 1; height: 1 }
+
+                    Text {
+                        text: Math.round(brightnessSlider.value) + "%"
+                        color: "#83CFFF"
+                        font.pixelSize: 12
+                    }
+                }
+
+                Slider {
+                    id: brightnessSlider
+                    width: parent.width
+                    from: 1
+                    to: 100
+                    value: 50
+
+                    onMoved: {
+                        var level = Math.round(value * 100)
+                        Quickshell.execDetached([
+                            "bash", "-lc",
+                            "qdbus6 org.kde.org_kde_powerdevil /org/kde/ScreenBrightness/display0 org.kde.ScreenBrightness.Display.SetBrightness " + level + " 0"
+                        ])
+                    }
+
+                    background: Rectangle {
+                        x: brightnessSlider.leftPadding
+                        y: brightnessSlider.topPadding + brightnessSlider.availableHeight / 2 - height / 2
+                        width: brightnessSlider.availableWidth
+                        height: 6
+                        radius: 3
+                        color: "#39465F"
+
+                        Rectangle {
+                            width: brightnessSlider.visualPosition * parent.width
+                            height: parent.height
+                            radius: 3
+                            color: "#55BFFF"
+                        }
+                    }
+
+                    handle: Rectangle {
+                        x: brightnessSlider.leftPadding + brightnessSlider.visualPosition * (brightnessSlider.availableWidth - width)
+                        y: brightnessSlider.topPadding + brightnessSlider.availableHeight / 2 - height / 2
+                        width: 15
+                        height: 15
+                        radius: 8
+                        color: "#EAF7FF"
+                        border.color: "#55BFFF"
+                        border.width: 2
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: "#334C75A8"
+        }
+
+        Row {
+            width: parent.width
+            spacing: 10
+
+            Rectangle {
+                width: (parent.width - 10) / 2
+                height: 70
+                radius: 14
+                color: "#302B4263"
+                border.color: "#555C91C5"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "◉"
+                        color: "#72C8FF"
+                        font.pixelSize: 23
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Wi-Fi"
+                        color: "#EAF3FF"
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: Quickshell.execDetached([
+                        "bash", "-lc",
+                        "if [ \"$(nmcli radio wifi)\" = \"enabled\" ]; then nmcli radio wifi off; else nmcli radio wifi on; fi"
+                    ])
+                }
+            }
+
+            Rectangle {
+                width: (parent.width - 10) / 2
+                height: 70
+                radius: 14
+                color: "#302B4263"
+                border.color: "#555C91C5"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "ᛒ"
+                        color: "#72C8FF"
+                        font.pixelSize: 23
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Bluetooth"
+                        color: "#EAF3FF"
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: Quickshell.execDetached([
+                        "bash", "-lc",
+                        "if bluetoothctl show | grep -q 'Powered: yes'; then bluetoothctl power off; else bluetoothctl power on; fi"
+                    ])
+                }
+            }
+        }
+
+        Text {
+            text: "MINATO  •  SYSTEM CONTROLS"
+            color: "#7188A8"
+            font.pixelSize: 9
+            font.letterSpacing: 1
+            anchors.horizontalCenter: parent.horizontalCenter
+        }
+    }
+}

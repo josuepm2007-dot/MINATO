@@ -1,0 +1,96 @@
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+
+ShellRoot {
+    id: root
+
+    property string hora: Qt.formatDateTime(new Date(), "ddd d MMM  HH:mm")
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: root.hora = Qt.formatDateTime(new Date(), "ddd d MMM  HH:mm")
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            required property var modelData
+            screen: modelData
+
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+
+            id: root
+            color: "transparent"
+
+            BackgroundEffect.blurRegion: Region { item: root.contentItem }
+            Rectangle {
+                anchors.fill: parent
+                color: "#B8101420"
+                radius: 8
+                border.color: "#40FFFFFF"
+                border.width: 1
+
+                Row {
+                    anchors {
+                        left: parent.left
+                        verticalCenter: parent.verticalCenter
+                        leftMargin: 22
+                    }
+                    spacing: 22
+
+                    Text {
+                        text: "◉ MINATO"
+                        color: "#00BFFF"
+                        font.pixelSize: 14
+                        font.bold: true
+                    }
+
+                    Text {
+                        text: "Archivo"
+                        color: "white"
+                        font.pixelSize: 13
+                    }
+
+                    Text {
+                        text: "Editar"
+                        color: "white"
+                        font.pixelSize: 13
+                    }
+
+                    Text {
+                        text: "Ventana"
+                        color: "white"
+                        font.pixelSize: 13
+                    }
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "MINATO"
+                    color: "#80FFFFFF"
+                    font.pixelSize: 12
+                    font.letterSpacing: 3
+                }
+
+                Text {
+                    anchors {
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                        rightMargin: 22
+                    }
+                    text: root.hora
+                    color: "white"
+                    font.pixelSize: 13
+                }
+            }
+        }
+    }
+}

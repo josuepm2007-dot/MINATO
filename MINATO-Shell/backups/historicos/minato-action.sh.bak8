@@ -1,0 +1,50 @@
+#!/bin/bash
+
+APP="$1"
+ACTION="$2"
+shift 2
+SCRIPT="$HOME/.config/quickshell/minato-dms/action-runtime.js"
+PLUGIN="minato-action-runtime"
+MARKER="MINATO_RESULT_$$"
+START="$(date --iso-8601=seconds)"
+
+cat > "$SCRIPT" <<JS
+var windows = workspace.windowList();
+var target = "$APP".toLowerCase();
+var action = "$ACTION";
+var found = [];
+
+for (var i = 0; i < windows.length; i++) {
+    var w = windows[i];
+    var ids = ((w.desktopFileName || "") + " " +
+               (w.resourceClass || "") + " " +
+               (w.resourceName || "")).toLowerCase();
+
+    if (ids.indexOf(target) >= 0)
+        found.push(w);
+}
+
+print("$MARKER:" + found.length);
+
+if (action === "toggle" && found.length > 0) {
+    var w = found[0];
+
+    if (!w.minimized) {
+        w.minimized = true;
+    } else {
+        w.minimized = false;
+        workspace.activeWindow = w;
+        w.setMaximize(true, true);
+    }
+}
+JS
+
+qdbus6 org.kde.KWin /Scripting unloadScript "$PLUGIN" >/dev/null 2>&1
+qdbus6 org.kde.KWin /Scripting loadScript "$SCRIPT" "$PLUGIN" >/dev/null
+qdbus6 org.kde.KWin /Scripting start >/dev/null
+sleep 0.3
+qdbus6 org.kde.KWin /Scripting unloadScript "$PLUGIN" >/dev/null
+
+if journalctl -b --since "$START" -o cat --no-pager | grep -q "$MARKER:0"; then
+    "$@" >/dev/null 2>&1 &
+fi

@@ -1,0 +1,329 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Item {
+    id: root
+    implicitWidth: 680
+    implicitHeight: 360
+
+    // ---------- Paleta ----------
+    readonly property color cCard: "#CC1B1540"
+    readonly property color cBorder: "#555C91C5"
+    readonly property color cAccent: "#55BFFF"
+    readonly property color cText: "#EAF3FF"
+    readonly property color cSub: "#83CFFF"
+    readonly property color cDim: "#7188A8"
+    readonly property color cOff: "#39465F"
+
+    // ---------- Estado ----------
+    property date now: new Date()
+    property var toggleState: ({ bt: false, air: false, dnd: false })
+
+    readonly property var toggles: [
+        { key: "bt", label: "Bluetooth", icon: "BT" },
+        { key: "air", label: "Modo avión", icon: "✈" },
+        { key: "dnd", label: "No molestar", icon: "☾" }
+    ]
+
+    Component.onCompleted: stateProc.running = true
+
+    Timer {
+        interval: 1000; running: true; repeat: true
+        onTriggered: root.now = new Date()
+    }
+    Timer {
+        interval: 15000; running: true; repeat: true
+        onTriggered: stateProc.running = true
+    }
+
+    function setToggle(key, value) {
+        var s = Object.assign({}, root.toggleState)
+        s[key] = value
+        root.toggleState = s
+
+        var cmd = ""
+        if (key === "bt")
+            cmd = value ? "bluetoothctl power on" : "bluetoothctl power off"
+        else if (key === "air")
+            cmd = value ? "nmcli radio all off" : "nmcli radio all on"
+        else if (key === "dnd")
+            cmd = "kwriteconfig6 --file kwinrc --group Notifications --key DoNotDisturb " + (value ? "true" : "false")
+
+        actionProc.command = ["bash", "-lc", cmd + " 2>/dev/null || true"]
+        actionProc.running = true
+    }
+
+    Process {
+        id: stateProc
+        command: ["bash", "-lc", "bt=$(bluetoothctl show 2>/dev/null | grep -c 'Powered: yes'); w=$(nmcli -t radio wifi 2>/dev/null); echo \"bt=$bt w=$w\""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var m = /bt=(\d+)/.exec(text)
+                var w = /w=(\w+)/.exec(text)
+                var s = Object.assign({}, root.toggleState)
+                if (m) s.bt = parseInt(m[1]) > 0
+                if (w) s.air = w[1] === "disabled"
+                root.toggleState = s
+            }
+        }
+    }
+    Process { id: actionProc }
+
+    // ---------- Columna izquierda (180 px) ----------
+    Row {
+        anchors.fill: parent
+        spacing: 15
+
+        Column {
+            width: 180
+            height: parent.height
+            spacing: 15
+
+            // Reloj
+            Rectangle {
+                width: parent.width
+                height: 140
+                radius: 18
+                color: root.cCard
+                border.color: root.cBorder
+
+                Column {
+                    anchors.centerIn: parent
+                    width: parent.width - 20
+                    spacing: 0
+
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Qt.formatDateTime(root.now, "HH")
+                        color: root.cText
+                        font.pixelSize: 42
+                        font.bold: true
+                    }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Qt.formatDateTime(root.now, "mm")
+                        color: root.cText
+                        font.pixelSize: 42
+                        font.bold: true
+                    }
+                    Item { width: 1; height: 6 }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Qt.locale("es_ES").toString(root.now, "ddd d 'de' MMM")
+                        color: root.cSub
+                        font.pixelSize: 12
+                    }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "MINATO"
+                        color: root.cDim
+                        font.pixelSize: 9
+                        font.letterSpacing: 2
+                    }
+                }
+            }
+
+            // Volumen
+            VolumeWidget {
+                width: parent.width
+                height: parent.height - 140 - 15
+            }
+        }
+
+        // ---------- Columna derecha (485 px) ----------
+        Column {
+            width: 485
+            height: parent.height
+            spacing: 15
+
+            // Fila superior: clima, usuario, reproductor
+            Row {
+                width: parent.width
+                height: 100
+                spacing: 15
+
+                Rectangle {
+                    width: (parent.width - 30) / 3
+                    height: parent.height
+                    radius: 18
+                    color: root.cCard
+                    border.color: root.cBorder
+
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - 16
+                        spacing: 4
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "☾"
+                            color: root.cSub
+                            font.pixelSize: 22
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "24°C"
+                            color: root.cText
+                            font.pixelSize: 20
+                            font.bold: true
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "Despejado"
+                            color: root.cSub
+                            font.pixelSize: 11
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: (parent.width - 30) / 3
+                    height: parent.height
+                    radius: 18
+                    color: root.cCard
+                    border.color: root.cBorder
+
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - 16
+                        spacing: 6
+
+                        Item {
+                            width: parent.width
+                            height: 36
+                            Rectangle {
+                                width: 36; height: 36; radius: 18
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: "#7B6CFF" }
+                                    GradientStop { position: 1.0; color: "#E553C8" }
+                                }
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "J"
+                                    color: "white"
+                                    font.pixelSize: 16
+                                    font.bold: true
+                                }
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "Josue"
+                            color: root.cText
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: "En línea"
+                            color: "#55FF88"
+                            font.pixelSize: 10
+                        }
+                    }
+                }
+
+                MediaPlayerWidget {
+                    width: (parent.width - 30) / 3
+                    height: parent.height
+                }
+            }
+
+            // Fila inferior: calendario, monitor, atajos
+            Row {
+                width: parent.width
+                height: parent.height - 100 - 15
+                spacing: 15
+
+                CalendarWidget {
+                    width: 220
+                    height: parent.height
+                }
+
+                SystemMonitorWidget {
+                    width: 85
+                    height: parent.height
+                }
+
+                // Atajos (150 px)
+                Rectangle {
+                    width: 150
+                    height: parent.height
+                    radius: 18
+                    color: root.cCard
+                    border.color: root.cBorder
+
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 14
+                        spacing: 14
+
+                        Text {
+                            text: "ATAJOS"
+                            color: root.cDim
+                            font.pixelSize: 9
+                            font.letterSpacing: 2
+                            font.bold: true
+                        }
+
+                        Repeater {
+                            model: root.toggles
+
+                            Item {
+                                required property var modelData
+                                width: parent.width
+                                height: 24
+
+                                Text {
+                                    x: 0
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.icon
+                                    color: root.cSub
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                                Text {
+                                    x: 22
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.label
+                                    color: root.cText
+                                    font.pixelSize: 10
+                                }
+                                Rectangle {
+                                    id: track
+                                    width: 32; height: 18; radius: 9
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: root.toggleState[modelData.key] ? root.cAccent : root.cOff
+                                    Behavior on color { ColorAnimation { duration: 180 } }
+
+                                    Rectangle {
+                                        width: 14; height: 14; radius: 7
+                                        y: 2
+                                        x: root.toggleState[modelData.key] ? track.width - 16 : 2
+                                        color: "white"
+                                        Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: root.setToggle(modelData.key, !root.toggleState[modelData.key])
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

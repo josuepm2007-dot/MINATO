@@ -1,0 +1,48 @@
+import configparser
+import json
+import os
+import shlex
+from pathlib import Path
+
+dirs = [
+    Path("/usr/share/applications"),
+    Path.home() / ".local/share/applications"
+]
+
+apps = {}
+for directory in dirs:
+    if not directory.exists():
+        continue
+    for file in directory.rglob("*.desktop"):
+        try:
+            parser = configparser.ConfigParser(interpolation=None, strict=False)
+            parser.read(file, encoding="utf-8")
+            entry = parser["Desktop Entry"]
+
+            if entry.get("Type") != "Application":
+                continue
+            if entry.getboolean("NoDisplay", fallback=False):
+                continue
+            if entry.getboolean("Hidden", fallback=False):
+                continue
+
+            name = entry.get("Name", file.stem)
+            icon = entry.get("Icon", "application-x-executable")
+            command = shlex.split(entry.get("Exec", ""))
+            command = [x for x in command if not x.startswith("%")]
+
+            if command:
+                apps[file.stem] = {
+                    "name": name,
+                    "icon": icon,
+                    "command": command
+                }
+        except Exception:
+            pass
+
+output = Path(__file__).parent / "apps-catalog.json"
+output.write_text(json.dumps(
+    sorted(apps.values(), key=lambda x: x["name"].lower()),
+    ensure_ascii=False, indent=2
+))
+print(f"Catálogo creado: {len(apps)} aplicaciones.")

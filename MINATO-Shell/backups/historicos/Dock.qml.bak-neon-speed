@@ -1,0 +1,674 @@
+import Quickshell
+import Quickshell.Widgets
+import Quickshell.Io
+import QtQuick
+
+PanelWindow {
+    id: root
+
+    implicitWidth: Math.max(560, root.apps.length * 66 + 82)
+    implicitHeight: root.managerOpen ? 500 : 124
+
+    anchors {
+        left: true
+        bottom: true
+    }
+
+    margins {
+        left: (screen.width - implicitWidth) / 2
+        bottom: 0
+    }
+
+    exclusionMode: ExclusionMode.Ignore
+    focusable: root.managerOpen
+    color: "transparent"
+
+    property real hoverX: -1
+    property int iconSize: 48
+    property real maxZoom: 1.40
+    property real zoomRadius: 198
+
+    property var apps: []
+
+   property var catalog: []
+   property bool managerOpen: false
+   property bool managerMode: false
+   property string searchText: ""
+   property bool dockVisible: true
+
+   Timer {
+       id: hideDockTimer
+       interval: 900
+       repeat: false
+       running: true
+       onTriggered: {
+           if (!root.managerOpen)
+               root.dockVisible = false
+       }
+   }
+
+   onManagerOpenChanged: {
+       if (root.managerOpen) {
+           hideDockTimer.stop()
+           root.dockVisible = true
+       } else {
+           hideDockTimer.restart()
+       }
+   }
+
+  function iconSource(icon) {
+      if (!icon) return ""
+      return icon.startsWith("/")
+          ? "file://" + icon
+          : Quickshell.iconPath(icon)
+  }
+
+   property int appsRevision: 0
+
+   function saveApps() {
+       appsFile.setText(JSON.stringify(root.apps, null, 2))
+       console.log("MINATO Dock: aplicaciones guardadas")
+   }
+
+   function moveApp(index, direction) {
+       let list = root.apps.slice()
+       let target = index + direction
+       if (target < 0 || target >= list.length) return
+       let temp = list[index]
+       list[index] = list[target]
+       list[target] = temp
+       root.apps = list
+       root.appsRevision++
+       saveApps()
+   }
+
+   function removeApp(index) {
+       let list = root.apps.slice()
+       list.splice(index, 1)
+       root.apps = list
+       root.appsRevision++
+       saveApps()
+   }
+
+   function addApp(app) {
+       if (root.apps.some(item => item.name === app.name)) return
+       root.apps = [...root.apps, app]
+       root.appsRevision++
+       saveApps()
+   }
+
+   FileView {
+       id: catalogFile
+       path: Qt.resolvedUrl("./apps-catalog.json")
+       blockLoading: true
+       watchChanges: true
+       onFileChanged: reload()
+       onLoaded: {
+           try {
+               root.catalog = JSON.parse(text())
+               console.log("MINATO Dock: catálogo cargado:", root.catalog.length)
+           } catch (error) {
+               console.warn("MINATO Dock: error leyendo catálogo:", error)
+           }
+       }
+   }
+
+
+    function loadApps() {
+        try {
+            let loadedApps = JSON.parse(appsFile.text())
+
+            if (Array.isArray(loadedApps)) {
+                root.apps = loadedApps
+                root.appsRevision++
+                console.log("MINATO Dock: aplicaciones cargadas:", root.apps.length)
+            } else {
+                console.warn("MINATO Dock: apps.json no contiene una lista")
+            }
+        } catch (error) {
+            console.warn("MINATO Dock: error leyendo apps.json:", error)
+        }
+    }
+
+    FileView {
+        id: appsFile
+
+        path: Qt.resolvedUrl("./apps.json")
+        blockLoading: true
+        watchChanges: true
+
+        onFileChanged: reload()
+        onLoaded: root.loadApps()
+    }
+
+    Component.onCompleted: root.loadApps()
+
+    // Fondo flotante
+    Rectangle {
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: root.dockVisible ? 2 : -68
+        }
+        Behavior on anchors.bottomMargin {
+            NumberAnimation {
+                duration: 250
+                easing.type: Easing.InOutCubic
+            }
+        }
+
+        width: dockRow.width + 30
+        height: 76
+        radius: 25
+        color: "#D9161928"
+
+        border.width: 0
+
+       Canvas {
+           id: neonBorder
+           anchors.fill: parent
+           antialiasing: true
+           property real phase: 0
+
+           onPaint: {
+               var ctx = getContext("2d")
+               ctx.clearRect(0, 0, width, height)
+
+               var cx = width / 2
+               var cy = height / 2
+               var reach = Math.sqrt(cx * cx + cy * cy)
+               var angle = phase
+
+               var gradient = ctx.createLinearGradient(
+                   cx + Math.cos(angle) * reach,
+                   cy + Math.sin(angle) * reach,
+                   cx - Math.cos(angle) * reach,
+                   cy - Math.sin(angle) * reach
+               )
+
+               gradient.addColorStop(0.00, "#00E5FF")
+               gradient.addColorStop(0.25, "#1769FF")
+               gradient.addColorStop(0.50, "#A855F7")
+               gradient.addColorStop(0.75, "#FF00C8")
+               gradient.addColorStop(1.00, "#FF4FA3")
+
+               ctx.strokeStyle = gradient
+               ctx.lineWidth = 2
+               ctx.shadowColor = "#00D9FF"
+               ctx.shadowBlur = 13
+
+               var l = 2
+               var t = 2
+               var r = width - 2
+               var b = height - 2
+               var radius = Math.min(23, (height - 4) / 2)
+
+               ctx.beginPath()
+               ctx.moveTo(l + radius, t)
+               ctx.lineTo(r - radius, t)
+               ctx.quadraticCurveTo(r, t, r, t + radius)
+               ctx.lineTo(r, b - radius)
+               ctx.quadraticCurveTo(r, b, r - radius, b)
+               ctx.lineTo(l + radius, b)
+               ctx.quadraticCurveTo(l, b, l, b - radius)
+               ctx.lineTo(l, t + radius)
+               ctx.quadraticCurveTo(l, t, l + radius, t)
+               ctx.closePath()
+               ctx.stroke()
+           }
+
+           Timer {
+               interval: 35
+               repeat: true
+               running: true
+               onTriggered: {
+                   neonBorder.phase += 0.025
+                   neonBorder.requestPaint()
+               }
+           }
+       }
+}
+
+    // Fila de aplicaciones
+    Row {
+        id: dockRow
+
+        width: root.apps.length * 66 + 52
+        height: 100
+
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: root.dockVisible ? 8 : -92
+        }
+        Behavior on anchors.bottomMargin {
+            NumberAnimation {
+                duration: 250
+                easing.type: Easing.InOutCubic
+            }
+        }
+
+        spacing: 0
+
+        HoverHandler {
+            onHoveredChanged: {
+                if (hovered) {
+                    hideDockTimer.stop()
+                    root.dockVisible = true
+                } else if (!root.managerOpen) {
+                    hideDockTimer.restart()
+                }
+            }
+        }
+
+        Repeater {
+            model: root.apps.length + 1
+
+            delegate: Item {
+                id: dockItem
+
+                required property int index
+
+                property int insertIndex: Math.floor(root.apps.length / 2)
+                property bool isAddButton: index === insertIndex
+                property int appIndex: index < insertIndex ? index : index - 1
+
+                width: isAddButton ? 52 : 66
+                height: 100
+
+                property real magnification: {
+                    if (root.hoverX < 0)
+                        return 1.0
+
+                    let center = dockItem.x + dockItem.width / 2
+                    let distance = Math.abs(root.hoverX - center)
+                    let influence = Math.max(
+                        0,
+                        1 - distance / root.zoomRadius
+                    )
+
+                    return 1 + (root.maxZoom - 1) * influence
+                }
+
+                // Icono
+                Item {
+                    id: iconContainer
+                    visible: !dockItem.isAddButton
+
+                    width: root.iconSize
+                    height: root.iconSize
+
+                    x: (parent.width - width) / 2
+                    y: 44 - (dockItem.magnification - 1) * 30
+
+                    scale: dockItem.magnification
+                    transformOrigin: Item.Bottom
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 170
+                            easing.type: Easing.OutBack
+                        }
+                    }
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 170
+                            easing.type: Easing.OutBack
+                        }
+                    }
+
+                    IconImage {
+                        anchors.fill: parent
+
+                        source: root.iconSource(root.apps[dockItem.appIndex].icon)
+
+                        asynchronous: true
+                        mipmap: true
+                    }
+                }
+
+                // Nombre de la aplicación al pasar el cursor
+                Rectangle {
+                    id: appTooltip
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 0
+
+                    width: tooltipText.implicitWidth + 20
+                    height: 26
+                    radius: 8
+
+                    color: "#F01B1D2B"
+                    border.width: 1
+                    border.color: "#665F4B8B"
+
+                    opacity: hoverArea.containsMouse ? 1 : 0
+                    visible: !dockItem.isAddButton && opacity > 0
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 130
+                        }
+                    }
+
+                    Text {
+                        id: tooltipText
+
+                        anchors.centerIn: parent
+
+                        text: root.apps[dockItem.appIndex].name
+                        color: "#FFFFFF"
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                    }
+                }
+
+                // Interacción del icono
+                MouseArea {
+                    id: hoverArea
+                    visible: !dockItem.isAddButton
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+
+                    onPositionChanged: {
+                        root.hoverX = mapToItem(
+                            dockRow,
+                            mouseX,
+                            mouseY
+                        ).x
+                    }
+
+                    onEntered: {
+                        root.hoverX = mapToItem(
+                            dockRow,
+                            mouseX,
+                            mouseY
+                        ).x
+                    }
+
+                    onExited: {
+                        root.hoverX = -1
+                    }
+
+                    Timer {
+                        id: singleClickTimer
+                        interval: 100
+                        repeat: false
+                        onTriggered: {
+                            let cmd = root.apps[dockItem.appIndex].command
+                            let app = cmd[0].split("/").pop()
+
+                            Quickshell.execDetached([
+                                "/bin/bash",
+                                Qt.resolvedUrl("./minato-action.sh").toString().replace("file://", ""),
+                                app,
+                                "toggle",
+                                ...cmd
+                            ])
+                        }
+                    }
+
+                    onClicked: singleClickTimer.start()
+
+                    onDoubleClicked: {
+                        singleClickTimer.stop()
+                        Quickshell.execDetached(root.apps[dockItem.appIndex].command)
+                    }
+                }
+                Item {
+                    anchors.fill: parent
+                    visible: dockItem.isAddButton
+
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    y: 44 + (root.iconSize - height) / 2
+                        width: 38
+                        height: 38
+                        radius: 19
+                        color: "#CC25283A"
+                        border.width: 1
+                        border.color: "#77C9A7F0"
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "+"
+                            color: "white"
+                            font.pixelSize: 25
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: root.managerOpen = !root.managerOpen
+                        }
+                    }
+                }
+
+            }
+        }
+
+
+    }
+
+    // Sensor inferior para recuperar el dock
+    MouseArea {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 8
+        z: 100
+        hoverEnabled: true
+        onEntered: {
+            hideDockTimer.stop()
+            root.dockVisible = true
+        }
+        onExited: {
+            if (!root.managerOpen)
+                hideDockTimer.restart()
+        }
+    }
+
+    // Administrador de aplicaciones MINATO
+    Rectangle {
+        id: appManagerPanel
+        visible: root.managerOpen
+        z: 20
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 12
+        width: 520
+        height: 370
+        radius: 22
+        color: "#F0161928"
+        border.width: 1
+        border.color: "#665F4B8B"
+
+        Text {
+            x: 22
+            y: 18
+            text: "Aplicaciones"
+            color: "white"
+            font.pixelSize: 19
+            font.weight: Font.DemiBold
+        }
+
+        Text {
+            x: 22
+            y: 45
+            text: "Selecciona las aplicaciones que quieras añadir"
+            color: "#AEB4C8"
+            font.pixelSize: 11
+        }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.rightMargin: 16
+            anchors.topMargin: 16
+            width: 32
+            height: 32
+            radius: 10
+            color: "#332D3448"
+
+            Text {
+                anchors.centerIn: parent
+                text: "×"
+                color: "white"
+                font.pixelSize: 21
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.managerOpen = false
+            }
+        }
+
+        Rectangle {
+            id: searchBox
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
+            anchors.topMargin: 70
+            height: 34
+            radius: 10
+            color: "#332D3448"
+            border.width: 1
+            border.color: "#445F4B8B"
+
+            TextInput {
+                id: appSearchInput
+                focus: root.managerOpen
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                verticalAlignment: TextInput.AlignVCenter
+                color: "#FFFFFF"
+                font.pixelSize: 12
+                onTextChanged: root.searchText = text
+            }
+
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                visible: appSearchInput.text.length === 0
+                text: "Buscar aplicación..."
+                color: "#8992A8"
+                font.pixelSize: 12
+            }
+        }
+
+        ListView {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
+            anchors.topMargin: 116
+            anchors.bottomMargin: 14
+            clip: true
+            spacing: 4
+            model: root.catalog.filter(function(app) {
+                return String(app.name).toLowerCase()
+                    .indexOf(root.searchText.toLowerCase()) !== -1
+            })
+
+            delegate: Item {
+                width: ListView.view.width
+                height: 46
+
+                property bool alreadyAdded: {
+                    const revision = root.appsRevision
+                    return root.apps.some(item => item.name === modelData.name)
+                }
+
+                property int dockIndex:
+                    root.apps.findIndex(item => item.name === modelData.name)
+
+                Row {
+                    anchors.fill: parent
+                    spacing: 10
+
+                    IconImage {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 30
+                        height: 30
+                        source: root.iconSource(modelData.icon)
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 210
+                        text: modelData.name
+                        color: "#F0F2FA"
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                    }
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 76
+                        height: 30
+                        radius: 9
+                        color: alreadyAdded ? "#333B4658" : "#CC344B68" 
+                        opacity: alreadyAdded ? 0.65 : 1
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: alreadyAdded ? "Añadida" : "Añadir"
+                            color: "white"
+                            font.pixelSize: 11
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: !alreadyAdded
+                            onClicked: root.addApp(modelData)
+                        }
+                    }
+
+                    Repeater {
+                        model: 3
+
+                        delegate: Rectangle {
+                            required property int index
+
+                            width: 26
+                            height: 30
+                            radius: 8
+                            visible: alreadyAdded
+                            color: "#333B4658"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: ["←", "→", "×"][index]
+                                color: "white"
+                                font.pixelSize: 15
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: alreadyAdded
+
+                                onClicked: {
+                                    if (index === 0)
+                                        root.moveApp(dockIndex, -1)
+                                    else if (index === 1)
+                                        root.moveApp(dockIndex, 1)
+                                    else
+                                        root.removeApp(dockIndex)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+}

@@ -1,0 +1,34 @@
+function getAppId(w) {
+    return w.desktopFileName || w.resourceClass || "";
+}
+
+function reportWindow(w, event) {
+    var app = getAppId(w);
+
+    if (!app)
+        return;
+
+    print(
+        "MINATO:",
+        event,
+        "| APP:", app,
+        "| TITLE:", w.caption,
+        "| MINIMIZED:", w.minimized,
+        "| ACTIVE:", w.active
+    );
+}
+
+print("MINATO: monitor de ventanas activo");
+
+var windows = workspace.windowList();
+
+for (var i = 0; i < windows.length; i++)
+    reportWindow(windows[i], "EXISTING");
+
+workspace.windowAdded.connect(function(w) {
+    reportWindow(w, "OPENED");
+});
+
+workspace.windowRemoved.connect(function(w) {
+    reportWindow(w, "CLOSED");
+});

@@ -1,0 +1,418 @@
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Io
+import Quickshell.Services.UPower
+import Quickshell.Services.Pipewire
+import QtQuick
+
+ShellRoot {
+    id: root
+
+    // ---------- Estilo ----------
+    readonly property color accent: "#00BFFF"
+    readonly property color textColor: "#E8F1FF"
+    readonly property color glassColor: "#99101828"
+    readonly property color popupColor: "#F0162030"
+    readonly property int barHeight: 62
+
+    // ---------- Estado ----------
+    property string openPopup: ""          // "", "menu", "info", "calendar"
+    property var popupScreen: null         // pantalla donde se muestra el popup
+    property string activeMenu: "MINATO"
+    property string wifi: "Comprobando..."
+
+    readonly property var menus: ({
+        "MINATO": ["Inicio de aplicaciones", "Configuración", "Terminal"],
+        "Archivo": ["Archivos", "Nueva terminal", "Carpeta personal"],
+        "Editar": ["Buscar", "Portapapeles", "Configuración"],
+        "Ventana": ["Multitarea", "Configuración", "Terminal"]
+    })
+
+    function togglePopup(nombre, pantalla) {
+        if (openPopup === nombre && popupScreen === pantalla) {
+            openPopup = ""
+            popupScreen = null
+        } else {
+            openPopup = nombre
+            popupScreen = pantalla
+        }
+    }
+
+    function lanzar(comando) {
+        Quickshell.execDetached(comando)
+    }
+
+    function ejecutarAccion(nombre) {
+        switch (nombre) {
+            case "Archivos":
+            case "Carpeta personal":
+                lanzar(["dolphin"]); break
+            case "Terminal":
+            case "Nueva terminal":
+                lanzar(["konsole"]); break
+            case "Buscar":
+            case "Inicio de aplicaciones":
+                // KRunner en Plasma 6 se abre por D-Bus
+                lanzar(["qdbus6", "org.kde.krunner", "/App", "org.kde.krunner.App.display"]); break
+            case "Multitarea":
+                // Vista general de KWin (requiere qdbus6)
+                lanzar(["qdbus6", "org.kde.kglobalaccel", "/component/kwin", "invokeShortcut", "Overview"]); break
+            case "Portapapeles":
+                lanzar(["systemsettings", "kcm_clipboard"]); break
+            default:
+                lanzar(["systemsettings"])
+        }
+        openPopup = ""
+    }
+
+    // ---------- Reloj ----------
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+    readonly property string hora: Qt.formatDateTime(clock.date, "ddd d MMM  •  HH:mm")
+
+    // ---------- Red (Wi-Fi) ----------
+    Process {
+        id: wifiProc
+        command: ["sh", "-c", "nmcli -t -f ACTIVE,SSID dev wifi list --rescan no | awk -F: '$1==\"yes\" {print $2; exit}'"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: root.wifi = text.trim() || "Sin conexión"
+        }
+    }
+    Timer {
+        interval: 15000
+        running: true
+        repeat: true
+        onTriggered: wifiProc.running = true
+    }
+
+    // ---------- Audio (PipeWire, reactivo) ----------
+    PwObjectTracker {
+        objects: [Pipewire.defaultAudioSink]
+    }
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property bool sinkReady: sink !== null && sink !== undefined && sink.audio !== null && sink.audio !== undefined
+    readonly property bool muted: sinkReady ? sink.audio.muted : false
+    readonly property string volumen: !sinkReady ? "--"
+                                    : muted ? "Silencio"
+                                    : Math.round(sink.audio.volume * 100) + "%"
+
+    // ---------- Barra por pantalla ----------
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: topPanel
+            required property var modelData
+            screen: modelData
+
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+            implicitHeight: root.barHeight
+            exclusiveZone: root.barHeight      // reserva espacio: las ventanas no quedan debajo
+            color: "transparent"
+
+            Rectangle {
+                id: glass
+                anchors {
+                    fill: parent
+                    leftMargin: 12
+                    rightMargin: 12
+                    topMargin: 8
+                    bottomMargin: 8
+                }
+                radius: 15
+                color: root.glassColor
+                border.width: 1
+                border.color: "#45FFFFFF"
+
+                Rectangle {
+                    anchors { top: parent.top; left: parent.left; right: parent.right }
+                    height: 1
+                    color: "#55FFFFFF"
+                }
+
+                // IZQUIERDA: menús
+                Row {
+                    anchors {
+                        left: parent.left
+                        verticalCenter: parent.verticalCenter
+                        leftMargin: 20
+                    }
+                    spacing: 19
+
+                    Repeater {
+                        model: Object.keys(root.menus)
+
+                        delegate: Text {
+                            required property string modelData
+                            readonly property bool activo: root.activeMenu === modelData
+                            text: activo ? "◉ " + modelData : modelData
+                            color: activo ? root.accent : root.textColor
+                            font.pixelSize: 13
+                            font.bold: activo
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    root.activeMenu = parent.modelData
+                                    root.togglePopup("menu", topPanel.screen)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // CENTRO
+                Text {
+                    anchors.centerIn: parent
+                    text: "M I N A T O"
+                    color: "#80FFFFFF"
+                    font.pixelSize: 11
+                    font.letterSpacing: 3
+                }
+
+                // DERECHA: indicadores
+                Row {
+                    anchors {
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                        rightMargin: 20
+                    }
+                    spacing: 13
+
+                    Text {
+                        text: "⌕"
+                        color: root.accent
+                        font.pixelSize: 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.lanzar(["qdbus6", "org.kde.krunner", "/App", "org.kde.krunner.App.display"])
+                        }
+                    }
+
+                    Text {
+                        text: "⌁"
+                        color: root.textColor
+                        font.pixelSize: 17
+                        anchors.verticalCenter: parent.verticalCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.lanzar(["systemsettings", "kcm_networkmanagement"])
+                        }
+                    }
+
+                    Text {
+                        text: "🔊 " + root.volumen
+                        color: root.textColor
+                        font.pixelSize: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.lanzar(["systemsettings", "kcm_pulseaudio"])
+                        }
+                    }
+
+                    Text {
+                        text: UPower.displayDevice.ready
+                              ? "▰ " + Math.round(UPower.displayDevice.percentage) + "%"
+                              : "▰ --"
+                        color: root.textColor
+                        font.pixelSize: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: "♧"
+                        color: root.accent
+                        font.pixelSize: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.lanzar(["systemsettings", "kcm_notifications"])
+                        }
+                    }
+
+                    Text {
+                        text: root.hora
+                        color: "white"
+                        font.pixelSize: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.togglePopup("calendar", topPanel.screen)
+                        }
+                    }
+                }
+            }
+
+            // ---------- MENÚ DESPLEGABLE ----------
+            PopupWindow {
+                id: menuPopup
+                anchor.window: topPanel
+                anchor.rect.x: 18
+                anchor.rect.y: root.barHeight
+                width: 230
+                height: 45 + (root.menus[root.activeMenu].length + 1) * 30
+                visible: root.openPopup === "menu" && root.popupScreen === topPanel.screen
+                color: "transparent"
+                grabFocus: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 13
+                    color: root.popupColor
+                    border.color: "#5000BFFF"
+                    border.width: 1
+
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 15
+                        spacing: 12
+
+                        Text {
+                            text: root.activeMenu
+                            color: root.accent
+                            font.pixelSize: 15
+                            font.bold: true
+                        }
+
+                        Repeater {
+                            model: [...root.menus[root.activeMenu], "Cerrar menú"]
+
+                            delegate: Text {
+                                required property string modelData
+                                text: "›  " + modelData
+                                color: root.textColor
+                                font.pixelSize: 12
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: modelData === "Cerrar menú"
+                                        ? root.openPopup = ""
+                                        : root.ejecutarAccion(modelData)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------- CENTRO DE CONTROL ----------
+            PopupWindow {
+                id: infoPopup
+                anchor.window: topPanel
+                anchor.rect.x: Math.max(10, topPanel.width - 280)
+                anchor.rect.y: root.barHeight
+                width: 260
+                height: 190
+                visible: root.openPopup === "info" && root.popupScreen === topPanel.screen
+                color: "transparent"
+                grabFocus: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 14
+                    color: root.popupColor
+                    border.color: "#5000BFFF"
+                    border.width: 1
+
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 17
+                        spacing: 13
+
+                        Text {
+                            text: "MINATO CONTROL CENTER"
+                            color: root.accent
+                            font.bold: true
+                            font.pixelSize: 13
+                        }
+                        Text { text: "Wi-Fi: " + root.wifi; color: "white"; font.pixelSize: 12 }
+                        Text { text: "Volumen: " + root.volumen; color: "white"; font.pixelSize: 12 }
+                        Text {
+                            text: UPower.displayDevice.ready
+                                  ? "Batería: " + Math.round(UPower.displayDevice.percentage) + "%"
+                                  : "Batería: no disponible"
+                            color: "white"
+                            font.pixelSize: 12
+                        }
+                        Text {
+                            text: "Abrir configuración del sistema  ›"
+                            color: root.accent
+                            font.pixelSize: 12
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.ejecutarAccion("Configuración")
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------- CALENDARIO ----------
+            PopupWindow {
+                id: calendarPopup
+                anchor.window: topPanel
+                anchor.rect.x: Math.max(10, topPanel.width - 280)
+                anchor.rect.y: root.barHeight
+                width: 250
+                height: 125
+                visible: root.openPopup === "calendar" && root.popupScreen === topPanel.screen
+                color: "transparent"
+                grabFocus: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 14
+                    color: root.popupColor
+                    border.color: "#5000BFFF"
+                    border.width: 1
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 12
+
+                        Text {
+                            text: Qt.formatDate(clock.date, "dddd")
+                            color: root.accent
+                            font.pixelSize: 14
+                            anchors.horizontalCenter: parent.horizontalCenter
+                        }
+                        Text {
+                            text: Qt.formatDate(clock.date, "d 'de' MMMM 'de' yyyy")
+                            color: "white"
+                            font.pixelSize: 15
+                            anchors.horizontalCenter: parent.horizontalCenter
+                        }
+                        Text {
+                            text: "MINATO  •  CALENDAR"
+                            color: "#80FFFFFF"
+                            font.pixelSize: 10
+                            anchors.horizontalCenter: parent.horizontalCenter
+                        }
+                    }
+                }
+            }
+
+            BackgroundEffect.blurRegion: Region {
+                item: glass
+            }
+        }
+    }
+}

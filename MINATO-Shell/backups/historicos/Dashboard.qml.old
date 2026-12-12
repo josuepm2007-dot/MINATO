@@ -1,0 +1,145 @@
+import QtQuick
+import QtQuick.Controls
+import Quickshell
+import Quickshell.Wayland
+
+PanelWindow {
+    id: root
+
+    property bool panelVisible: false
+
+    anchors { top: true; right: true }
+    margins { top: 58; right: 24 }
+    implicitWidth: 600
+    implicitHeight: 400
+    color: "transparent"
+    visible: panelVisible
+    exclusiveZone: 0
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    function toggle() {
+        panelVisible = !panelVisible
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 8
+        radius: 24
+        color: "#CC0A0F1A"
+        border.width: 1
+        border.color: "#665D8FE8"
+
+        // Cuadrícula principal
+        Grid {
+            anchors.fill: parent
+            anchors.margins: 20
+            columns: 3
+            rows: 2
+            spacing: 15
+
+            // --- RELOJ (Columna 1, Fila 1-2) ---
+            Rectangle {
+                width: (parent.width - 30) / 3
+                height: (parent.height - 15) / 2
+                radius: 16
+                color: "#302B4263"
+                border.color: "#555C91C5"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 5
+                    Text {
+                        text: Qt.formatDateTime(new Date(), "hh:mm")
+                        color: "#EAF3FF"
+                        font.pixelSize: 48
+                        font.bold: true
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Text {
+                        text: Qt.formatDateTime(new Date(), "dd MMM")
+                        color: "#83CFFF"
+                        font.pixelSize: 14
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                }
+            }
+
+            // --- CALENDARIO (Columna 2-3, Fila 1-2) ---
+            Rectangle {
+                width: ((parent.width - 30) / 3) * 2 + 15
+                height: (parent.height - 15) / 2
+                radius: 16
+                color: "#302B4263"
+                border.color: "#555C91C5"
+
+                CalendarWidget {
+                    anchors.fill: parent
+                    anchors.margins: 10
+                }
+            }
+
+            // --- USUARIO (Columna 1, Fila 3) ---
+            Rectangle {
+                width: (parent.width - 30) / 3
+                height: (parent.height - 15) / 2
+                radius: 16
+                color: "#302B4263"
+                border.color: "#555C91C5"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Rectangle {
+                        width: 60; height: 60; radius: 30
+                        color: "#69C8FF"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        Text {
+                            anchors.centerIn: parent
+                            text: "👤"
+                            font.pixelSize: 30
+                        }
+                    }
+                    Text {
+                        text: "jos_prrls"
+                        color: "#EAF3FF"
+                        font.pixelSize: 12
+                        font.bold: true
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Text {
+                        text: "on minato"
+                        color: "#7188A8"
+                        font.pixelSize: 10
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                }
+            }
+
+            // --- MEDIA PLAYER (Columna 2-3, Fila 3) ---
+            Rectangle {
+                width: ((parent.width - 30) / 3) * 2 + 15
+                height: (parent.height - 15) / 2
+                radius: 16
+                color: "#302B4263"
+                border.color: "#555C91C5"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Text {
+                        text: "No Media"
+                        color: "#EAF3FF"
+                        font.pixelSize: 14
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Text {
+                        text: "🎵"
+                        font.pixelSize: 24
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                }
+            }
+        }
+    }
+}

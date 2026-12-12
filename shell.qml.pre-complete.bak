@@ -1,0 +1,139 @@
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+
+ShellRoot {
+    id: root
+
+    property string hora: Qt.formatDateTime(new Date(), "ddd d MMM  •  HH:mm")
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: root.hora = Qt.formatDateTime(new Date(), "ddd d MMM  •  HH:mm")
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: panel
+
+            required property var modelData
+            screen: modelData
+
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+
+            implicitHeight: 62
+            color: "transparent"
+
+            Rectangle {
+                id: glass
+
+                anchors {
+                    fill: parent
+                    leftMargin: 12
+                    rightMargin: 12
+                    topMargin: 8
+                    bottomMargin: 8
+                }
+
+                radius: 15
+                color: "#99101828"
+
+                border.width: 1
+                border.color: "#45FFFFFF"
+
+                Rectangle {
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                    }
+
+                    height: 1
+                    radius: 1
+                    color: "#55FFFFFF"
+                }
+
+                Row {
+                    anchors {
+                        left: parent.left
+                        verticalCenter: parent.verticalCenter
+                        leftMargin: 22
+                    }
+
+                    spacing: 24
+
+                    Text {
+                        text: "◉ MINATO"
+                        color: "#00BFFF"
+                        font.pixelSize: 14
+                        font.bold: true
+                        font.letterSpacing: 1
+                    }
+
+                    Text {
+                        text: "Archivo"
+                        color: "#E8F1FF"
+                        font.pixelSize: 13
+                    }
+
+                    Text {
+                        text: "Editar"
+                        color: "#E8F1FF"
+                        font.pixelSize: 13
+                    }
+
+                    Text {
+                        text: "Ventana"
+                        color: "#E8F1FF"
+                        font.pixelSize: 13
+                    }
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "M I N A T O"
+                    color: "#80FFFFFF"
+                    font.pixelSize: 11
+                    font.letterSpacing: 3
+                }
+
+                Row {
+                    anchors {
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                        rightMargin: 22
+                    }
+
+                    spacing: 12
+
+                    Text {
+                        text: "◆"
+                        color: "#00BFFF"
+                        font.pixelSize: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: root.hora
+                        color: "#FFFFFF"
+                        font.pixelSize: 13
+                        font.letterSpacing: 0.5
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
+
+            BackgroundEffect.blurRegion: Region {
+                item: glass
+            }
+        }
+    }
+}

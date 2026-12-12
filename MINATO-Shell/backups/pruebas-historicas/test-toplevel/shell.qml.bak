@@ -1,0 +1,38 @@
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+
+ShellRoot {
+    PanelWindow {
+        visible: false
+        implicitWidth: 1
+        implicitHeight: 1
+
+        Component.onCompleted: {
+            console.log("MINATO: ToplevelManager iniciado")
+        }
+
+        Repeater {
+            model: ToplevelManager.toplevels
+
+            delegate: Item {
+                required property var modelData
+
+                Component.onCompleted: {
+                    console.log(
+                        "MINATO VENTANA:",
+                        modelData.appId,
+                        "|",
+                        modelData.title,
+                        "| Minimizada:",
+                        modelData.minimized,
+                        "| Maximizada:",
+                        modelData.maximized,
+                        "| Activa:",
+                        modelData.activated
+                    )
+                }
+            }
+        }
+    }
+}

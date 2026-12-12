@@ -1,0 +1,343 @@
+import Quickshell
+import Quickshell.Io
+import QtQuick
+import QtQuick.Controls
+
+Popup {
+    id: control
+
+    property var hostWindow
+    property int brightnessValue: 2400
+    property real volumeValue: 40
+
+    parent: Overlay.overlay
+    x: hostWindow ? hostWindow.width - width - 30 : 0
+    y: 58
+
+    width: 340
+    height: 355
+    padding: 17
+
+    modal: false
+    focus: true
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+    function run(command) {
+        Quickshell.execDetached(["bash", "-lc", command])
+    }
+
+    function setBrightness(value) {
+        brightnessValue = Math.round(value)
+        Quickshell.execDetached([
+            "qdbus6",
+            "org.kde.org_kde_powerdevil",
+            "/org/kde/ScreenBrightness/display0",
+            "org.kde.ScreenBrightness.Display.SetBrightness",
+            String(brightnessValue),
+            "0"
+        ])
+    }
+
+    function setVolume(value) {
+        volumeValue = value
+        run("wpctl set-volume @DEFAULT_AUDIO_SINK@ " + Math.round(value) + "%")
+    }
+
+    background: Rectangle {
+        radius: 23
+        color: "#E6111425"
+        border.width: 1
+        border.color: "#706C82C8"
+
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 1
+            radius: 1
+            color: "#70FFFFFF"
+        }
+    }
+
+    Process {
+        command: [
+            "qdbus6",
+            "org.kde.org_kde_powerdevil",
+            "/org/kde/ScreenBrightness/display0",
+            "org.freedesktop.DBus.Properties.Get",
+            "org.kde.ScreenBrightness.Display",
+            "Brightness"
+        ]
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let value = parseInt(this.text.trim())
+                if (!isNaN(value))
+                    control.brightnessValue = value
+            }
+        }
+    }
+
+    Process {
+        command: ["bash", "-lc", "wpctl get-volume @DEFAULT_AUDIO_SINK@"]
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let match = this.text.match(/Volume:\s*([0-9.]+)/)
+                if (match)
+                    control.volumeValue = Math.round(Number(match[1]) * 100)
+            }
+        }
+    }
+
+    Column {
+        anchors.fill: parent
+        spacing: 13
+
+        Row {
+            width: parent.width
+
+            Column {
+                spacing: 3
+
+                Text {
+                    text: "CONTROL CENTER"
+                    color: "#F1ECFF"
+                    font.pixelSize: 14
+                    font.bold: true
+                    font.letterSpacing: 2
+                }
+
+                Text {
+                    text: "MINATO  /  QUICK SETTINGS"
+                    color: "#928BB5"
+                    font.pixelSize: 8
+                    font.letterSpacing: 1.5
+                }
+            }
+
+            Item { width: 1; height: 1 }
+        }
+
+        Row {
+            width: parent.width
+            spacing: 10
+
+            Rectangle {
+                width: 145
+                height: 72
+                radius: 15
+                color: "#423B65A0"
+                border.width: 1
+                border.color: "#7779AFFF"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "◉  WI-FI"
+                        color: "#9BE4FF"
+                        font.pixelSize: 13
+                        font.bold: true
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "ACTIVAR / DESACTIVAR"
+                        color: "#B7B0D2"
+                        font.pixelSize: 8
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: control.run(
+                        'if nmcli radio wifi | grep -q enabled; then nmcli radio wifi off; else nmcli radio wifi on; fi'
+                    )
+                }
+            }
+
+            Rectangle {
+                width: 145
+                height: 72
+                radius: 15
+                color: "#423B65A0"
+                border.width: 1
+                border.color: "#7779AFFF"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "ᛒ  BLUETOOTH"
+                        color: "#C8B2FF"
+                        font.pixelSize: 13
+                        font.bold: true
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "ACTIVAR / DESACTIVAR"
+                        color: "#B7B0D2"
+                        font.pixelSize: 8
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: control.run(
+                        'if bluetoothctl show | grep -q "Powered: yes"; then bluetoothctl power off; else bluetoothctl power on; fi'
+                    )
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: "#394D527D"
+        }
+
+        Column {
+            width: parent.width
+            spacing: 7
+
+            Row {
+                width: parent.width
+
+                Text {
+                    text: "☀   BRILLO"
+                    color: "#E8DEFF"
+                    font.pixelSize: 11
+                    font.bold: true
+                }
+
+                Item { width: 1; height: 1 }
+            }
+
+            Slider {
+                id: brightnessSlider
+                width: parent.width
+                from: 0
+                to: 10000
+                value: control.brightnessValue
+
+                onMoved: control.setBrightness(value)
+
+                background: Rectangle {
+                    x: brightnessSlider.leftPadding
+                    y: brightnessSlider.topPadding + brightnessSlider.availableHeight / 2 - 3
+                    width: brightnessSlider.availableWidth
+                    height: 6
+                    radius: 3
+                    color: "#51485F80"
+
+                    Rectangle {
+                        width: brightnessSlider.visualPosition * parent.width
+                        height: parent.height
+                        radius: 3
+                        color: "#9B80FF"
+                    }
+                }
+
+                handle: Rectangle {
+                    x: brightnessSlider.leftPadding +
+                       brightnessSlider.visualPosition *
+                       (brightnessSlider.availableWidth - width)
+                    y: brightnessSlider.topPadding +
+                       brightnessSlider.availableHeight / 2 - height / 2
+                    width: 15
+                    height: 15
+                    radius: 8
+                    color: "#F0E9FF"
+                    border.width: 2
+                    border.color: "#9B80FF"
+                }
+            }
+        }
+
+        Column {
+            width: parent.width
+            spacing: 7
+
+            Text {
+                text: "♫   VOLUMEN"
+                color: "#E8DEFF"
+                font.pixelSize: 11
+                font.bold: true
+            }
+
+            Slider {
+                id: volumeSlider
+                width: parent.width
+                from: 0
+                to: 100
+                value: control.volumeValue
+
+                onMoved: control.setVolume(value)
+
+                background: Rectangle {
+                    x: volumeSlider.leftPadding
+                    y: volumeSlider.topPadding + volumeSlider.availableHeight / 2 - 3
+                    width: volumeSlider.availableWidth
+                    height: 6
+                    radius: 3
+                    color: "#51485F80"
+
+                    Rectangle {
+                        width: volumeSlider.visualPosition * parent.width
+                        height: parent.height
+                        radius: 3
+                        color: "#55CFFF"
+                    }
+                }
+
+                handle: Rectangle {
+                    x: volumeSlider.leftPadding +
+                       volumeSlider.visualPosition *
+                       (volumeSlider.availableWidth - width)
+                    y: volumeSlider.topPadding +
+                       volumeSlider.availableHeight / 2 - height / 2
+                    width: 15
+                    height: 15
+                    radius: 8
+                    color: "#E9FAFF"
+                    border.width: 2
+                    border.color: "#55CFFF"
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: "#394D527D"
+        }
+
+        Row {
+            width: parent.width
+            spacing: 8
+
+            Text {
+                text: "MINATO"
+                color: "#9B8AFF"
+                font.pixelSize: 10
+                font.bold: true
+                font.letterSpacing: 2
+            }
+
+            Text {
+                text: "SYSTEM INTERFACE"
+                color: "#77738F"
+                font.pixelSize: 9
+                font.letterSpacing: 1
+            }
+        }
+    }
+}

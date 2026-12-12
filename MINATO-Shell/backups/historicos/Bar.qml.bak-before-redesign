@@ -1,0 +1,247 @@
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+PanelWindow {
+    id: bar
+
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
+
+    implicitHeight: 62
+    color: "transparent"
+
+    property string clockText: Qt.formatDateTime(
+        new Date(), "ddd MMM d   hh:mm AP"
+    )
+
+    property string cpu: "--"
+    property string ram: "--"
+    property string temp: "--"
+    property string battery: "--"
+    property string wifi: "Conectando"
+    property string signal: "0"
+    property string charging: "Unknown"
+    property string volume: "--"
+
+    readonly property string iconDir:
+        "/home/jos_prrls/.local/share/icons/Sours-Full-Color"
+
+    readonly property string batteryIcon: {
+        let level = Number(battery)
+        let prefix = charging === "Charging" ? "-charging" : ""
+
+        if (level <= 10)
+            return iconDir + "/status/22/battery-010" + prefix + ".svg"
+        if (level <= 30)
+            return iconDir + "/status/22/battery-030" + prefix + ".svg"
+        if (level <= 40)
+            return iconDir + "/status/22/battery-040" + prefix + ".svg"
+        if (level <= 50)
+            return iconDir + "/status/22/battery-050" + prefix + ".svg"
+        if (level <= 60)
+            return iconDir + "/status/22/battery-060" + prefix + ".svg"
+        if (level <= 90)
+            return iconDir + "/status/22/battery-090" + prefix + ".svg"
+
+        return iconDir + "/status/22/battery-full" + prefix + ".svg"
+    }
+
+    readonly property string wifiIcon: {
+        if (wifi === "Desconectado")
+            return iconDir + "/status/22/network-wireless-off.svg"
+
+        let level = Number(signal)
+
+        if (level <= 20)
+            return iconDir + "/status/22/network-wireless-connected-20.svg"
+        if (level <= 40)
+            return iconDir + "/status/22/network-wireless-connected-40.svg"
+        if (level <= 60)
+            return iconDir + "/status/22/network-wireless-connected-50.svg"
+        if (level <= 80)
+            return iconDir + "/status/22/network-wireless-connected-75.svg"
+
+        return iconDir + "/status/22/network-wireless-connected-100.svg"
+    }
+
+    readonly property string volumeIcon: {
+        let level = Number(volume)
+
+        if (volume === "--" || level === 0)
+            return iconDir + "/actions/scalable/audio-volume-muted.svg"
+        if (level <= 35)
+            return iconDir + "/actions/scalable/audio-volume-low.svg"
+        if (level <= 70)
+            return iconDir + "/actions/scalable/audio-volume-medium.svg"
+
+        return iconDir + "/actions/scalable/audio-volume-high.svg"
+    }
+
+    Process {
+        id: monitor
+
+        command: [
+            "bash",
+            "/home/jos_prrls/.config/quickshell/minato-dms/monitor.sh"
+        ]
+
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let v = this.text.trim().split("|")
+
+                if (v.length === 8) {
+                    bar.cpu = v[0]
+                    bar.ram = v[1]
+                    bar.temp = v[2]
+                    bar.battery = v[3]
+                    bar.wifi = v[4]
+                    bar.signal = v[5]
+                    bar.charging = v[6]
+                    bar.volume = v[7]
+                }
+            }
+        }
+    }
+
+    Timer {
+        interval: 3000
+        running: true
+        repeat: true
+
+        onTriggered: {
+            if (!monitor.running)
+                monitor.running = true
+        }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+
+        onTriggered: {
+            bar.clockText = Qt.formatDateTime(
+                new Date(), "ddd MMM d   hh:mm AP"
+            )
+        }
+    }
+
+    Rectangle {
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            topMargin: 8
+            leftMargin: 16
+            rightMargin: 16
+        }
+
+        height: 46
+        radius: 15
+        color: "#B30F1220"
+        border.width: 1
+        border.color: "#45C9A7F0"
+
+        Text {
+            anchors {
+                left: parent.left
+                leftMargin: 18
+                verticalCenter: parent.verticalCenter
+            }
+
+            text: "▦   MINATO"
+            color: "#E8E4F2"
+            font.pixelSize: 15
+            font.bold: true
+        }
+
+        Text {
+            anchors.centerIn: parent
+            text: bar.clockText
+            color: "#F2ECFA"
+            font.pixelSize: 14
+        }
+
+        Row {
+            anchors {
+                right: parent.right
+                rightMargin: 18
+                verticalCenter: parent.verticalCenter
+            }
+
+            spacing: 12
+
+            Text {
+                text: "CPU " + bar.cpu + "%"
+                color: "#C9A7F0"
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: "RAM " + bar.ram + "%"
+                color: "#C9A7F0"
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: bar.temp + "°C"
+                color: "#C9A7F0"
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Image {
+                source: bar.batteryIcon
+                width: 19
+                height: 19
+                fillMode: Image.PreserveAspectFit
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: bar.battery + "%"
+                color: "#E8E4F2"
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Image {
+                source: bar.wifiIcon
+                width: 19
+                height: 19
+                fillMode: Image.PreserveAspectFit
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: bar.wifi
+                color: "#E8E4F2"
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Image {
+                source: bar.volumeIcon
+                width: 19
+                height: 19
+                fillMode: Image.PreserveAspectFit
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: bar.volume + "%"
+                color: "#E8E4F2"
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+    }
+}

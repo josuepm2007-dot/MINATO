@@ -1,0 +1,22 @@
+#!/bin/bash
+APP_NAME="$1"
+shift
+CMD=("$@")
+
+if pgrep -x "$APP_NAME" > /dev/null; then
+    if command -v kdotool &> /dev/null; then
+        WINDOW_ID=$(kdotool search --class "$APP_NAME" 2>/dev/null | head -n 1)
+        if [ -n "$WINDOW_ID" ]; then
+            ACTIVE_ID=$(kdotool getactivewindow 2>/dev/null)
+            if [ "$WINDOW_ID" == "$ACTIVE_ID" ]; then
+                kdotool windowminimize "$WINDOW_ID"
+            else
+                kdotool windowactivate "$WINDOW_ID"
+            fi
+            exit 0
+        fi
+    fi
+    exit 0
+else
+    setsid "${CMD[@]}" >/dev/null 2>&1 < /dev/null &
+fi

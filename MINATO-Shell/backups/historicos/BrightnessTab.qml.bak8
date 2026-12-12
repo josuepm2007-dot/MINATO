@@ -1,0 +1,343 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Item {
+    id: root
+    implicitWidth: 824
+    implicitHeight: 344
+
+    // ---------- Paleta ----------
+    readonly property color cCard: "#B8120E26"
+    readonly property color cEdge: "#506A5BFF"
+    readonly property color cText: "#F2F0FF"
+    readonly property color cSub: "#A9B8FF"
+    readonly property color cDim: "#8F88B8"
+    readonly property color cAccent: "#5FB8FF"
+    readonly property color cPink: "#E94FC9"
+    readonly property color cViolet: "#7B6CFF"
+    readonly property color cOff: "#2E2A4D"
+
+    // ---------- Estado ----------
+    property int brightness: 75
+    property bool autoOn: false
+    property bool nightOn: false
+    property int kelvin: 4200
+
+    // ---------- Fondo ----------
+    Rectangle {
+        anchors.fill: parent
+        radius: 16
+        clip: true
+        color: "#120C2E"
+        Image {
+            anchors.fill: parent
+            source: Qt.resolvedUrl("brillo_fondo.jpg")
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+        }
+        Rectangle { anchors.fill: parent; color: "#B3100B24" }
+    }
+
+    // ---------- Funciones ----------
+    function setBrightness(p) {
+        var v = Math.max(1, Math.min(100, Math.round(p)))
+        brightness = v
+        brightProc.command = ["bash", "-lc", "brightnessctl set " + v + "% >/dev/null 2>&1 || true"]
+        brightProc.running = true
+    }
+
+    function applyNight() {
+        if (nightOn)
+            nightProc.command = ["bash", "-lc", "pkill -x gammastep 2>/dev/null; nohup gammastep -O " + kelvin + " >/dev/null 2>&1 &"]
+        else
+            nightProc.command = ["bash", "-lc", "pkill -x gammastep 2>/dev/null; true"]
+        nightProc.running = true
+    }
+
+    function setKelvin(k) {
+        kelvin = Math.round(k / 100) * 100
+        if (nightOn) applyNight()
+    }
+
+    function restore() {
+        setBrightness(100)
+        kelvin = 6500
+        nightOn = false
+        applyNight()
+    }
+
+    // ---------- Lectura del brillo actual ----------
+    Process {
+        id: readProc
+        command: ["bash", "-lc", "brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%'"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var v = parseInt(text.trim())
+                if (!isNaN(v)) root.brightness = v
+            }
+        }
+    }
+    Process { id: brightProc }
+    Process { id: nightProc }
+
+    Timer {
+        interval: 3000; running: true; repeat: true
+        onTriggered: readProc.running = true
+    }
+    Component.onCompleted: readProc.running = true
+
+    // ================= IZQUIERDA: anillo =================
+    Rectangle {
+        x: 0; y: 0
+        width: 400; height: 264
+        radius: 18
+        color: root.cCard
+        border.color: root.cEdge
+
+        Text {
+            x: 22; y: 58
+            text: "☀"
+            color: root.cSub
+            font.pixelSize: 26
+        }
+        Text {
+            x: 22; y: 104
+            text: "Brillo de pantalla"
+            color: root.cText
+            font.pixelSize: 16
+            font.bold: true
+        }
+        Text {
+            x: 22; y: 130
+            width: 180
+            wrapMode: Text.WordWrap
+            text: "Ajusta el brillo\nde tu pantalla"
+            color: root.cSub
+            font.pixelSize: 11
+        }
+
+        Item {
+            id: ring
+            x: 170; y: 22
+            width: 210; height: 210
+
+            Canvas {
+                id: arc
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    var cx = width / 2, cy = height / 2, r = width / 2 - 22
+                    ctx.lineCap = "round"
+                    ctx.lineWidth = 12
+                    ctx.strokeStyle = "#2A2350"
+                    ctx.beginPath()
+                    ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+                    ctx.stroke()
+                    var end = -Math.PI / 2 + 2 * Math.PI * (root.brightness / 100)
+                    var g = ctx.createLinearGradient(0, 0, width, height)
+                    g.addColorStop(0, "#A65BFF")
+                    g.addColorStop(1, "#4FC3FF")
+                    ctx.strokeStyle = g
+                    ctx.beginPath()
+                    ctx.arc(cx, cy, r, -Math.PI / 2, end)
+                    ctx.stroke()
+                }
+                Component.onCompleted: requestPaint()
+            }
+            Connections {
+                target: root
+                function onBrightnessChanged() { arc.requestPaint() }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: -12
+                text: "☀"
+                color: root.cSub
+                font.pixelSize: 22
+            }
+            Text {
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: 14
+                text: root.brightness + "%"
+                color: root.cText
+                font.pixelSize: 26
+                font.bold: true
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                function angleTo(mx, my) {
+                    var dx = mx - width / 2, dy = my - height / 2
+                    var a = Math.atan2(dx, -dy)
+                    if (a < 0) a += 2 * Math.PI
+                    return a / (2 * Math.PI) * 100
+                }
+                onPressed: (m) => root.setBrightness(angleTo(m.x, m.y))
+                onPositionChanged: (m) => { if (pressed) root.setBrightness(angleTo(m.x, m.y)) }
+            }
+        }
+    }
+
+    // ================= DERECHA: tres tarjetas =================
+    // Brillo automático
+    Rectangle {
+        x: 412; y: 0
+        width: 412; height: 80
+        radius: 18
+        color: root.cCard
+        border.color: root.cEdge
+
+        Rectangle {
+            x: 16; y: 22
+            width: 36; height: 36; radius: 10
+            color: "#33FFD166"
+            Text { anchors.centerIn: parent; text: "☀"; color: "#FFD166"; font.pixelSize: 18 }
+        }
+        Text { x: 66; y: 22; text: "Brillo automático"; color: root.cText; font.pixelSize: 13; font.bold: true }
+        Text { x: 66; y: 42; text: "Ajusta el brillo según la luz ambiental"; color: root.cSub; font.pixelSize: 10 }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            anchors.verticalCenter: parent.verticalCenter
+            width: 44; height: 24; radius: 12
+            color: root.autoOn ? root.cViolet : root.cOff
+            Behavior on color { ColorAnimation { duration: 180 } }
+            Rectangle {
+                y: 3
+                x: root.autoOn ? parent.width - 21 : 3
+                width: 18; height: 18; radius: 9
+                color: "white"
+                Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            }
+            MouseArea { anchors.fill: parent; onClicked: root.autoOn = !root.autoOn }
+        }
+    }
+
+    // Luz nocturna
+    Rectangle {
+        x: 412; y: 92
+        width: 412; height: 80
+        radius: 18
+        color: root.cCard
+        border.color: root.cEdge
+
+        Rectangle {
+            x: 16; y: 22
+            width: 36; height: 36; radius: 10
+            color: "#335FB8FF"
+            Text { anchors.centerIn: parent; text: "🖥"; font.pixelSize: 16 }
+        }
+        Text { x: 66; y: 22; text: "Luz nocturna"; color: root.cText; font.pixelSize: 13; font.bold: true }
+        Text { x: 66; y: 42; text: "Reduce la luz azul por la noche"; color: root.cSub; font.pixelSize: 10 }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            anchors.verticalCenter: parent.verticalCenter
+            width: 44; height: 24; radius: 12
+            color: root.nightOn ? root.cViolet : root.cOff
+            Behavior on color { ColorAnimation { duration: 180 } }
+            Rectangle {
+                y: 3
+                x: root.nightOn ? parent.width - 21 : 3
+                width: 18; height: 18; radius: 9
+                color: "white"
+                Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: { root.nightOn = !root.nightOn; root.applyNight() }
+            }
+        }
+    }
+
+    // Temperatura de color
+    Rectangle {
+        x: 412; y: 184
+        width: 412; height: 80
+        radius: 18
+        color: root.cCard
+        border.color: root.cEdge
+
+        Text { x: 22; y: 18; text: "🌡"; font.pixelSize: 18 }
+        Text { x: 66; y: 20; text: "Temperatura de color"; color: root.cText; font.pixelSize: 13; font.bold: true }
+
+        Item {
+            id: kSlider
+            x: 66; y: 48
+            width: 280; height: 16
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width; height: 5; radius: 3
+                color: root.cOff
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width * (root.kelvin - 3000) / 3500
+                height: 5; radius: 3
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: root.cAccent }
+                    GradientStop { position: 1.0; color: root.cPink }
+                }
+            }
+            Rectangle {
+                x: Math.max(0, Math.min(kSlider.width - 12, kSlider.width * (root.kelvin - 3000) / 3500 - 6))
+                anchors.verticalCenter: parent.verticalCenter
+                width: 12; height: 12; radius: 6
+                color: root.cText
+            }
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -8
+                function toK(mx) { return 3000 + Math.max(0, Math.min(1, (mx - 8) / kSlider.width)) * 3500 }
+                onPressed: (m) => root.setKelvin(toK(m.x))
+                onPositionChanged: (m) => { if (pressed) root.setKelvin(toK(m.x)) }
+                onReleased: { if (root.nightOn) root.applyNight() }
+            }
+        }
+        Text {
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            y: 44
+            text: root.kelvin + "K"
+            color: root.cText
+            font.pixelSize: 12
+            font.bold: true
+        }
+    }
+
+    // ================= ABAJO: pantalla principal =================
+    Rectangle {
+        x: 0; y: 276
+        width: 824; height: 56
+        radius: 18
+        color: root.cCard
+        border.color: root.cEdge
+
+        Text { x: 22; y: 12; text: "🖥"; font.pixelSize: 20 }
+        Text { x: 60; y: 12; text: "Pantalla principal"; color: root.cText; font.pixelSize: 13; font.bold: true }
+        Text { x: 60; y: 31; text: "Brillo actual: " + root.brightness + "%"; color: root.cSub; font.pixelSize: 10 }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            anchors.verticalCenter: parent.verticalCenter
+            width: 150; height: 32; radius: 16
+            color: "#2AFFFFFF"
+            border.color: root.cEdge
+            Text {
+                anchors.centerIn: parent
+                text: "⟳  Restablecer"
+                color: root.cText
+                font.pixelSize: 11
+            }
+            MouseArea { anchors.fill: parent; onClicked: root.restore() }
+        }
+    }
+}

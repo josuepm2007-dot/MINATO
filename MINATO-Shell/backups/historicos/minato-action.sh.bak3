@@ -1,0 +1,61 @@
+#!/bin/bash
+
+APP="$1"
+ACTION="$2"
+SCRIPT="$HOME/.config/quickshell/minato-dms/action-runtime.js"
+PLUGIN="minato-action-runtime"
+
+cat > "$SCRIPT" <<JS
+var windows = workspace.windowList();
+var target = "$APP";
+var action = "$ACTION";
+var active = workspace.activeWindow;
+var found = [];
+
+for (var i = 0; i < windows.length; i++) {
+    var w = windows[i];
+    var id = ((w.desktopFileName || "") + " " + (w.resourceClass || "") + " " + (w.resourceName || "")).toLowerCase();
+
+    if (id.includes(target.toLowerCase()))
+        found.push(w);
+}
+
+if (action === "toggle" && found.length > 0) {
+    var selected = null;
+
+    for (var j = 0; j < found.length; j++) {
+        if (found[j] === active) {
+            selected = found[j];
+            break;
+        }
+    }
+
+    if (selected && !selected.minimized) {
+        selected.minimized = true;
+        print("MINATO: MINIMIZADA", target);
+    } else {
+        selected = null;
+
+        for (var k = 0; k < found.length; k++) {
+            if (found[k].minimized) {
+                selected = found[k];
+                break;
+            }
+        }
+
+        if (!selected)
+            selected = found[0];
+
+        selected.minimized = false;
+        workspace.activeWindow = selected;
+        selected.setMaximize(true, true);
+        print("MINATO: RESTAURADA", target);
+    }
+}
+JS
+
+qdbus6 org.kde.KWin /Scripting unloadScript "$PLUGIN" >/dev/null 2>&1
+qdbus6 org.kde.KWin /Scripting loadScript "$SCRIPT" "$PLUGIN"
+qdbus6 org.kde.KWin /Scripting start
+sleep 0.3
+qdbus6 org.kde.KWin /Scripting unloadScript "$PLUGIN"

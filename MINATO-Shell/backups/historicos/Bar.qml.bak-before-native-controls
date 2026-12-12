@@ -1,0 +1,505 @@
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.SystemTray
+import QtQuick
+
+PanelWindow {
+    id: bar
+
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
+
+    implicitHeight: 70
+    color: "transparent"
+
+    property string clockText: Qt.formatDateTime(new Date(), "ddd MMM d  hh:mm AP")
+    property string cpu: "--"
+    property string ram: "--"
+    property string temp: "--"
+    property string battery: "--"
+    property string wifi: "Conectando"
+    property string signal: "0"
+    property string charging: "Unknown"
+    property string volume: "--"
+
+    readonly property string iconDir:
+        "/home/jos_prrls/.local/share/icons/Sours-Full-Color"
+
+    property var launchers: [
+        { name: "Visual Studio Code", icon: "vscode", command: ["/usr/share/code/code"], app: "code" },
+        { name: "Konsole", icon: "utilities-terminal", command: ["konsole"], app: "konsole" },
+        { name: "Spotify", icon: "spotify-client", command: ["spotify"], app: "spotify" },
+        { name: "Configuración", icon: "preferences-system", command: ["systemsettings"], app: "systemsettings" },
+        { name: "Menu Editor", icon: "kmenuedit", command: ["kmenuedit"], app: "kmenuedit" },
+        { name: "Firefox", icon: "/snap/firefox/current/default256.png", command: ["/snap/bin/firefox"], app: "firefox" }
+    ]
+
+    readonly property string batteryIcon: {
+        let level = Number(battery)
+        let prefix = charging === "Charging" ? "-charging" : ""
+
+        if (level <= 10)
+            return iconDir + "/status/22/battery-010" + prefix + ".svg"
+        if (level <= 30)
+            return iconDir + "/status/22/battery-030" + prefix + ".svg"
+        if (level <= 40)
+            return iconDir + "/status/22/battery-040" + prefix + ".svg"
+        if (level <= 50)
+            return iconDir + "/status/22/battery-050" + prefix + ".svg"
+        if (level <= 60)
+            return iconDir + "/status/22/battery-060" + prefix + ".svg"
+        if (level <= 90)
+            return iconDir + "/status/22/battery-090" + prefix + ".svg"
+
+        return iconDir + "/status/22/battery-full" + prefix + ".svg"
+    }
+
+    readonly property string wifiIcon: {
+        if (wifi === "Desconectado")
+            return iconDir + "/status/22/network-wireless-off.svg"
+
+        let level = Number(signal)
+
+        if (level <= 20)
+            return iconDir + "/status/22/network-wireless-connected-20.svg"
+        if (level <= 40)
+            return iconDir + "/status/22/network-wireless-connected-40.svg"
+        if (level <= 60)
+            return iconDir + "/status/22/network-wireless-connected-50.svg"
+        if (level <= 80)
+            return iconDir + "/status/22/network-wireless-connected-75.svg"
+
+        return iconDir + "/status/22/network-wireless-connected-100.svg"
+    }
+
+    readonly property string volumeIcon: {
+        let level = Number(volume)
+
+        if (volume === "--" || level === 0)
+            return iconDir + "/actions/scalable/audio-volume-muted.svg"
+        if (level <= 35)
+            return iconDir + "/actions/scalable/audio-volume-low.svg"
+        if (level <= 70)
+            return iconDir + "/actions/scalable/audio-volume-medium.svg"
+
+        return iconDir + "/actions/scalable/audio-volume-high.svg"
+    }
+
+    Process {
+        id: monitor
+
+        command: [
+            "bash",
+            "/home/jos_prrls/.config/quickshell/minato-dms/monitor.sh"
+        ]
+
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let v = this.text.trim().split("|")
+
+                if (v.length === 8) {
+                    bar.cpu = v[0]
+                    bar.ram = v[1]
+                    bar.temp = v[2]
+                    bar.battery = v[3]
+                    bar.wifi = v[4]
+                    bar.signal = v[5]
+                    bar.charging = v[6]
+                    bar.volume = v[7]
+                }
+            }
+        }
+    }
+
+    Timer {
+        interval: 3000
+        running: true
+        repeat: true
+
+        onTriggered: {
+            if (!monitor.running)
+                monitor.running = true
+        }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+
+        onTriggered: {
+            bar.clockText = Qt.formatDateTime(
+                new Date(), "ddd MMM d  hh:mm AP"
+            )
+        }
+    }
+
+    Rectangle {
+        id: background
+
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            topMargin: 8
+            leftMargin: 16
+            rightMargin: 16
+        }
+
+        height: 50
+        radius: 16
+        color: "#D10B0D19"
+        border.width: 1
+        border.color: "#554C8DCA"
+
+        Rectangle {
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
+            }
+            height: 1
+            radius: 1
+            color: "#40FFFFFF"
+            opacity: 0.45
+        }
+
+        // APLICACIONES Y ESCRITORIO
+        Row {
+            id: leftSection
+
+            anchors {
+                left: parent.left
+                leftMargin: 15
+                verticalCenter: parent.verticalCenter
+            }
+
+            spacing: 9
+
+            // LAUNCHER DE KUBUNTU
+            Item {
+                width: 34
+                height: 36
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 29
+                    height: 29
+                    radius: 15
+                    color: "#302D4B75"
+                    border.width: 1
+                    border.color: "#8872CFFF"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "◉"
+                        color: "#68D9FF"
+                        font.pixelSize: 20
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: Quickshell.execDetached([
+                        "qdbus6",
+                        "org.kde.plasmashell",
+                        "/PlasmaShell",
+                        "org.kde.PlasmaShell.activateLauncherMenu"
+                    ])
+                }
+            }
+
+            Repeater {
+                model: bar.launchers
+
+                delegate: Item {
+                    required property var modelData
+
+                    width: 34
+                    height: 36
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 10
+                        color: mouse.containsMouse ? "#453D5C85" : "transparent"
+                        border.width: mouse.containsMouse ? 1 : 0
+                        border.color: "#8068CFFF"
+
+                        Behavior on color {
+                            ColorAnimation { duration: 120 }
+                        }
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 25
+                            height: 25
+
+                            source: modelData.icon.startsWith("/")
+                                ? "file://" + modelData.icon
+                                : Quickshell.iconPath(modelData.icon)
+
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            mipmap: true
+                        }
+
+                        MouseArea {
+                            id: mouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+
+                            onClicked: {
+                                Quickshell.execDetached([
+                                    "/bin/bash",
+                                    "/home/jos_prrls/.config/quickshell/minato-dms/minato-action.sh",
+                                    modelData.app,
+                                    "toggle",
+                                    ...modelData.command
+                                ])
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 1
+                height: 25
+                color: "#557C82A0"
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Rectangle {
+                width: 30
+                height: 30
+                radius: 9
+                color: "#403A68A8"
+                border.width: 1
+                border.color: "#7769BFFF"
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "1"
+                    color: "#FFFFFF"
+                    font.pixelSize: 13
+                    font.bold: true
+                }
+            }
+        }
+
+        // IDENTIDAD CENTRAL
+        Column {
+            anchors.centerIn: parent
+            spacing: 1
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "MINATO"
+                color: "#F4F0FF"
+                font.pixelSize: 15
+                font.bold: true
+                font.letterSpacing: 3
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "SYSTEM INTERFACE"
+                color: "#A9A0C9"
+                font.pixelSize: 8
+                font.letterSpacing: 2
+            }
+        }
+
+        // BANDEJA NATIVA DE KUBUNTU
+        Row {
+            id: trayRow
+
+            anchors {
+                right: systemInfo.left
+                rightMargin: 12
+                verticalCenter: parent.verticalCenter
+            }
+
+            spacing: 7
+
+            Repeater {
+                model: SystemTray.items
+
+                delegate: Item {
+                    id: trayIcon
+
+                    required property var modelData
+
+                    width: 22
+                    height: 28
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 7
+                        color: trayMouse.containsMouse
+                            ? "#453D5C85"
+                            : "transparent"
+
+                        Behavior on color {
+                            ColorAnimation { duration: 120 }
+                        }
+                    }
+
+                    Image {
+                        anchors.centerIn: parent
+                        width: 19
+                        height: 19
+                        source: modelData.icon
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        smooth: true
+                    }
+
+                    MouseArea {
+                        id: trayMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+
+                        acceptedButtons:
+                            Qt.LeftButton |
+                            Qt.MiddleButton |
+                            Qt.RightButton
+
+                        onClicked: mouse => {
+                            let item = trayIcon.modelData
+
+                            if (mouse.button === Qt.LeftButton) {
+                                if (item.onlyMenu && item.hasMenu) {
+                                    let p = trayIcon.mapToItem(
+                                        null, 0, trayIcon.height
+                                    )
+                                    item.display(
+                                        bar,
+                                        Math.round(p.x),
+                                        Math.round(p.y)
+                                    )
+                                } else {
+                                    item.activate()
+                                }
+                            } else if (mouse.button === Qt.MiddleButton) {
+                                item.secondaryActivate()
+                            } else if (mouse.button === Qt.RightButton) {
+                                if (item.hasMenu) {
+                                    let p = trayIcon.mapToItem(
+                                        null, 0, trayIcon.height
+                                    )
+                                    item.display(
+                                        bar,
+                                        Math.round(p.x),
+                                        Math.round(p.y)
+                                    )
+                                } else {
+                                    item.secondaryActivate()
+                                }
+                            }
+                        }
+
+                        onWheel: wheel => {
+                            trayIcon.modelData.scroll(
+                                wheel.angleDelta.y, false
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // INDICADORES DEL SISTEMA
+        Row {
+            id: systemInfo
+
+            anchors {
+                right: parent.right
+                rightMargin: 17
+                verticalCenter: parent.verticalCenter
+            }
+
+            spacing: 11
+
+            Text {
+                text: "CPU  " + bar.cpu + "%"
+                color: "#8DDCFF"
+                font.pixelSize: 10
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: "RAM  " + bar.ram + "%"
+                color: "#C5A5FF"
+                font.pixelSize: 10
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: bar.temp + "°C"
+                color: "#E2B8FF"
+                font.pixelSize: 10
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Rectangle {
+                width: 1
+                height: 23
+                color: "#557C82A0"
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Image {
+                source: bar.batteryIcon
+                width: 18
+                height: 18
+                fillMode: Image.PreserveAspectFit
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: bar.battery + "%"
+                color: "#E8E4F2"
+                font.pixelSize: 10
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Image {
+                source: bar.wifiIcon
+                width: 18
+                height: 18
+                fillMode: Image.PreserveAspectFit
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Image {
+                source: bar.volumeIcon
+                width: 18
+                height: 18
+                fillMode: Image.PreserveAspectFit
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Rectangle {
+                width: 1
+                height: 23
+                color: "#557C82A0"
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                text: bar.clockText
+                color: "#F3EDFF"
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+    }
+}

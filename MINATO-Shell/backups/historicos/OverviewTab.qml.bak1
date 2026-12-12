@@ -1,0 +1,232 @@
+import QtQuick
+import QtQuick.Controls
+import Quickshell
+import Quickshell.Io
+
+Item {
+    id: root
+    implicitWidth: 680
+    implicitHeight: 360
+
+    property bool btEnabled: false
+    property bool airplaneEnabled: false
+    property bool dndEnabled: false
+
+    Row {
+        anchors.fill: parent
+        spacing: 15
+
+        // ==========================================
+        // COLUMNA IZQUIERDA (Ancho fijo 180px)
+        // ==========================================
+        Column {
+            width: 180
+            height: parent.height
+            spacing: 15
+
+            // 1. RELOJ
+            Rectangle {
+                width: parent.width
+                height: 140
+                radius: 18
+                color: "#302B4263"
+                border.color: "#555C91C5"
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 2
+                    Text {
+                        text: Qt.formatDateTime(new Date(), "hh\nmm")
+                        color: "#EAF3FF"
+                        font.pixelSize: 48
+                        font.bold: true
+                        lineHeight: 0.8
+                        horizontalAlignment: Text.AlignHCenter
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Text {
+                        text: Qt.formatDateTime(new Date(), "ddd, dd MMM")
+                        color: "#83CFFF"
+                        font.pixelSize: 12
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Text {
+                        text: "— MINATO —"
+                        color: "#7188A8"
+                        font.pixelSize: 9
+                        font.letterSpacing: 2
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                }
+            }
+
+            // 2. VOLUMEN
+            VolumeWidget {
+                width: parent.width
+                height: parent.height - 140 - 15
+            }
+        }
+
+        // ==========================================
+        // COLUMNA DERECHA (Ancho restante 485px)
+        // ==========================================
+        Column {
+            width: 485
+            height: parent.height
+            spacing: 15
+
+            // FILA SUPERIOR (3 cajas de ~151.66px)
+            Row {
+                width: parent.width
+                height: 100
+                spacing: 15
+
+                // 3. CLIMA
+                Rectangle {
+                    width: 151.66
+                    height: parent.height
+                    radius: 18
+                    color: "#302B4263"
+                    border.color: "#555C91C5"
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 5
+                        Text { text: "🌙"; font.pixelSize: 24; anchors.horizontalCenter: parent.horizontalCenter }
+                        Text { text: "24°C"; color: "#EAF3FF"; font.pixelSize: 20; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
+                        Text { text: "Despejado"; color: "#83CFFF"; font.pixelSize: 12; anchors.horizontalCenter: parent.horizontalCenter }
+                    }
+                }
+
+                // 4. USUARIO
+                Rectangle {
+                    width: 151.66
+                    height: parent.height
+                    radius: 18
+                    color: "#302B4263"
+                    border.color: "#555C91C5"
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 5
+                        Rectangle {
+                            width: 40; height: 40; radius: 20
+                            color: "#69C8FF"
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            Text { anchors.centerIn: parent; text: "👤"; font.pixelSize: 20 }
+                        }
+                        Text { text: "Josue"; color: "#EAF3FF"; font.pixelSize: 14; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
+                        Text { text: "En línea"; color: "#55FF88"; font.pixelSize: 10; anchors.horizontalCenter: parent.horizontalCenter }
+                    }
+                }
+
+                // 5. MEDIA PLAYER
+                MediaPlayerWidget {
+                    width: 151.66
+                    height: parent.height
+                }
+            }
+
+            // FILA INFERIOR (Suma exacta: 240 + 85 + 130 + 30 = 485px)
+            Row {
+                width: parent.width
+                height: parent.height - 100 - 15
+                spacing: 15
+
+                // 6. CALENDARIO
+                CalendarWidget {
+                    width: 240
+                    height: parent.height
+                }
+
+                // 7. SYSTEM MONITOR (CPU/RAM/TEMP)
+                SystemMonitorWidget {
+                    width: 85
+                    height: parent.height
+                }
+
+                // 8. TOGGLES (Bluetooth, Ahorro, No molestar)
+                Rectangle {
+                    width: 130
+                    height: parent.height
+                    radius: 18
+                    color: "#302B4263"
+                    border.color: "#555C91C5"
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 18
+
+                        // Bluetooth
+                        Item {
+                            width: 110
+                            height: 20
+                            Text { text: "ᛒ"; font.pixelSize: 14; x: 0; anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: "Bluetooth"; color: "#EAF3FF"; font.pixelSize: 10; x: 20; anchors.verticalCenter: parent.verticalCenter }
+                            Rectangle {
+                                width: 24; height: 14; radius: 7
+                                color: root.btEnabled ? "#55BFFF" : "#39465F"
+                                x: parent.width - 24
+                                anchors.verticalCenter: parent.verticalCenter
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        root.btEnabled = !root.btEnabled
+                                        btProcess.command = ["bash", "-lc", root.btEnabled ? "bluetoothctl power on" : "bluetoothctl power off"]
+                                        btProcess.running = true
+                                    }
+                                }
+                            }
+                        }
+
+                        // Modo Ahorro
+                        Item {
+                            width: 110
+                            height: 20
+                            Text { text: "✈️"; font.pixelSize: 14; x: 0; anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: "Ahorro"; color: "#EAF3FF"; font.pixelSize: 10; x: 20; anchors.verticalCenter: parent.verticalCenter }
+                            Rectangle {
+                                width: 24; height: 14; radius: 7
+                                color: root.airplaneEnabled ? "#55BFFF" : "#39465F"
+                                x: parent.width - 24
+                                anchors.verticalCenter: parent.verticalCenter
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        root.airplaneEnabled = !root.airplaneEnabled
+                                        airplaneProcess.command = ["bash", "-lc", root.airplaneEnabled ? "nmcli radio all off" : "nmcli radio all on"]
+                                        airplaneProcess.running = true
+                                    }
+                                }
+                            }
+                        }
+
+                        // No molestar
+                        Item {
+                            width: 110
+                            height: 20
+                            Text { text: "🌙"; font.pixelSize: 14; x: 0; anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: "No molestar"; color: "#EAF3FF"; font.pixelSize: 10; x: 20; anchors.verticalCenter: parent.verticalCenter }
+                            Rectangle {
+                                width: 24; height: 14; radius: 7
+                                color: root.dndEnabled ? "#55BFFF" : "#39465F"
+                                x: parent.width - 24
+                                anchors.verticalCenter: parent.verticalCenter
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        root.dndEnabled = !root.dndEnabled
+                                        dndProcess.command = ["bash", "-lc", root.dndEnabled ? "kwriteconfig6 --file kwinrc --group Notifications --key DoNotDisturb true" : "kwriteconfig6 --file kwinrc --group Notifications --key DoNotDisturb false"]
+                                        dndProcess.running = true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Procesos de los Toggles
+    Process { id: btProcess; running: false }
+    Process { id: airplaneProcess; running: false }
+    Process { id: dndProcess; running: false }
+}

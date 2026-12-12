@@ -1,0 +1,17 @@
+print("MINATO: controlador iniciado");
+
+var windows = workspace.windowList();
+
+print("MINATO: ventanas encontradas:", windows.length);
+
+for (var i = 0; i < windows.length; i++) {
+    var w = windows[i];
+
+    print(
+        "MINATO WINDOW:",
+        w.desktopFileName,
+        "|", w.caption,
+        "| Minimizada:", w.minimized,
+        "| Activa:", w.active
+    );
+}

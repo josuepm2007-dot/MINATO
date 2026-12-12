@@ -1,0 +1,120 @@
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+PanelWindow {
+    id: bar
+
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
+
+    implicitHeight: 62
+    color: "transparent"
+
+    property string clockText: Qt.formatDateTime(
+        new Date(), "ddd MMM d   hh:mm AP"
+    )
+
+    property string cpu: "--"
+    property string ram: "--"
+    property string temp: "--"
+    property string battery: "--"
+    property string wifi: "Conectando"
+    property string volume: "--"
+
+    Process {
+        id: monitor
+        command: ["bash", "/home/jos_prrls/.config/quickshell/minato-dms/monitor.sh"]
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let v = this.text.trim().split("|")
+                if (v.length === 6) {
+                    bar.cpu = v[0]
+                    bar.ram = v[1]
+                    bar.temp = v[2]
+                    bar.battery = v[3]
+                    bar.wifi = v[4]
+                    bar.volume = v[5]
+                }
+            }
+        }
+    }
+
+    Timer {
+        interval: 3000
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!monitor.running)
+                monitor.running = true
+        }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: bar.clockText = Qt.formatDateTime(
+            new Date(), "ddd MMM d   hh:mm AP"
+        )
+    }
+
+    Rectangle {
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            topMargin: 8
+            leftMargin: 16
+            rightMargin: 16
+        }
+
+        height: 46
+        radius: 15
+        color: "#B30F1220"
+        border.width: 1
+        border.color: "#45C9A7F0"
+
+        Text {
+            anchors {
+                left: parent.left
+                leftMargin: 18
+                verticalCenter: parent.verticalCenter
+            }
+
+            text: "▦   MINATO"
+            color: "#E8E4F2"
+            font.pixelSize: 15
+            font.bold: true
+        }
+
+        Text {
+            anchors.centerIn: parent
+            text: bar.clockText
+            color: "#F2ECFA"
+            font.pixelSize: 14
+        }
+
+        Text {
+            anchors {
+                right: parent.right
+                rightMargin: 18
+                verticalCenter: parent.verticalCenter
+            }
+
+            text: "CPU " + bar.cpu + "%   RAM " + bar.ram +
+                  "%   " + bar.temp + "°C   " +
+                  "▣ " + bar.battery + "%   " +
+                  "⌁ " + bar.wifi + "   " +
+                  "♫ " + bar.volume + "%"
+
+            color: "#C9A7F0"
+            font.pixelSize: 11
+        }
+    }
+}

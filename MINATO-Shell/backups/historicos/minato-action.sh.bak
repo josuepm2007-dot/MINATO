@@ -1,0 +1,58 @@
+#!/bin/bash
+
+APP="$1"
+ACTION="$2"
+SCRIPT="$HOME/.config/quickshell/minato-dms/action-runtime.js"
+PLUGIN="minato-action-runtime"
+
+cat > "$SCRIPT" <<JS
+var windows = workspace.windowList();
+var target = "$APP";
+var action = "$ACTION";
+var found = [];
+
+for (var i = 0; i < windows.length; i++) {
+    var w = windows[i];
+    var id = w.desktopFileName || w.resourceClass || "";
+
+    if (id.toLowerCase() === target.toLowerCase())
+        found.push(w);
+}
+
+if (action === "toggle") {
+    var active = workspace.activeWindow;
+    var visible = null;
+    var minimized = null;
+
+    for (var j = 0; j < found.length; j++) {
+        if (found[j] === active) {
+            visible = found[j];
+            break;
+        }
+        if (found[j].minimized)
+            minimized = found[j];
+        else if (!visible)
+            visible = found[j];
+    }
+
+    var w = visible || minimized;
+
+    if (w) {
+        if (w.minimized || w !== active) {
+            w.minimized = false;
+            workspace.activeWindow = w;
+            w.setMaximize(true, true);
+        } else {
+            w.minimized = true;
+        }
+    }
+}
+
+print("MINATO ACTION:", target, action, "WINDOWS:", found.length);
+JS
+
+qdbus6 org.kde.KWin /Scripting unloadScript "$PLUGIN" >/dev/null 2>&1
+qdbus6 org.kde.KWin /Scripting loadScript "$SCRIPT" "$PLUGIN"
+qdbus6 org.kde.KWin /Scripting start
+sleep 0.3
+qdbus6 org.kde.KWin /Scripting unloadScript "$PLUGIN"

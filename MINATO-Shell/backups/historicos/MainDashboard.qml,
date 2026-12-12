@@ -1,0 +1,191 @@
+import QtQuick
+import QtQuick.Controls
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Widgets
+
+PanelWindow {
+    id: root
+
+    property bool panelVisible: false
+    property int currentTab: 0   // 0 = Inicio
+
+    anchors {
+        top: true
+        left: true
+    }
+    margins {
+        top: 3
+        left: (screen.width - implicitWidth) / 2
+    }
+
+    implicitWidth: 860
+    implicitHeight: 620
+    color: "transparent"
+    visible: panelVisible
+    exclusiveZone: 0
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+
+    function toggle() {
+        panelVisible = !panelVisible
+    }
+
+    // Abre/cierra systemsettings con toggle y heredando el entorno gráfico (bash -lc)
+    function toggleAjustes() {
+        Quickshell.execDetached([
+            "bash", "-lc",
+            "if pgrep -x systemsettings >/dev/null 2>&1; then " +
+                "pkill -9 systemsettings; " +
+            "else " +
+                "systemsettings >/dev/null 2>&1 & " +
+            "fi"
+        ])
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 8
+        radius: 22
+        color: "#EE0A0F1A"
+        border.width: 1
+        border.color: "#665D8FE8"
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 10
+
+            // --- BARRA SUPERIOR (6 pestañas) ---
+            Rectangle {
+                width: parent.width
+                height: 60
+                radius: 16
+                color: "#302B4263"
+                border.color: "#555C91C5"
+
+                Row {
+                    id: tabsRow
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    spacing: 6
+
+                    Repeater {
+                        model: [
+                            { name: "Inicio", icon: "go-home" },
+                            { name: "Música", icon: "audio-x-generic" },
+                            { name: "Brillo", icon: "video-display-brightness" },
+                            { name: "Wi-Fi", icon: "network-wireless" },
+                            { name: "Bluetooth", icon: "bluetooth-active" },
+                            { name: "Ajustes", icon: "preferences-system" }
+                        ]
+                        Rectangle {
+                            width: (tabsRow.width - 30) / 6
+                            height: tabsRow.height
+                            radius: 10
+                            color: root.currentTab === index ? "#514A6EAA" : "transparent"
+                            border.color: root.currentTab === index ? "#7779AFFF" : "transparent"
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 2
+
+                                IconImage {
+                                    source: Quickshell.iconPath(modelData.icon)
+                                    implicitSize: 18
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                }
+                                Text {
+                                    text: modelData.name
+                                    color: root.currentTab === index ? "#EAF3FF" : "#7188A8"
+                                    font.pixelSize: 10
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    root.currentTab = index
+                                    if (modelData.name === "Ajustes") {
+                                        root.toggleAjustes()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- ÁREA DE CONTENIDO ---
+            Item {
+                width: parent.width
+                height: parent.height - 60 - 40 - 20
+
+                // 0: Inicio
+                OverviewTab {
+                    anchors.fill: parent
+                    visible: root.currentTab === 0
+                }
+
+                // 1: Música
+                MusicTab {
+                    anchors.fill: parent
+                    visible: root.currentTab === 1
+                }
+
+                // 2: Brillo
+                BrightnessTab {
+                    anchors.fill: parent
+                    visible: root.currentTab === 2
+                }
+
+                // 3: Wi-Fi
+                WifiTab {
+                    anchors.fill: parent
+                    visible: root.currentTab === 3
+                }
+
+                // 4: Bluetooth
+                BluetoothTab {
+                    anchors.fill: parent
+                    visible: root.currentTab === 4
+                }
+
+                // 5: Ajustes
+                Column {
+                    anchors.centerIn: parent
+                    visible: root.currentTab === 5
+                    spacing: 12
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "⚙"
+                        color: "#00E5FF"
+                        font.pixelSize: 48
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Ajustes del sistema"
+                        color: "#F4F2FF"
+                        font.pixelSize: 16
+                        font.bold: true
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "Se abrió la ventana de configuración.\nVuelve a pulsar «Ajustes» para cerrarla."
+                        color: "#B8C4FF"
+                        font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+            }
+
+            // --- BARRA INFERIOR (Sesión) ---
+            SessionBar {
+                width: parent.width
+                height: 40
+            }
+        }
+    }
+}

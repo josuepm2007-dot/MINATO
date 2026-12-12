@@ -1,0 +1,30 @@
+import QtQuick
+import Quickshell
+
+ShellRoot {
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            required property var modelData
+            screen: modelData
+
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+
+            implicitHeight: 40
+            color: "#cc101018"
+
+            Text {
+                anchors.centerIn: parent
+                text: "MINATO • QUICKSHELL"
+                color: "#00bfff"
+                font.pixelSize: 16
+                font.bold: true
+            }
+        }
+    }
+}

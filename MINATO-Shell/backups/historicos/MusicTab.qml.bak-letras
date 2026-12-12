@@ -1,0 +1,759 @@
+import QtQuick
+import QtQuick.Controls
+import Quickshell
+import Quickshell.Io
+
+Item {
+    id: root
+    implicitWidth: 680
+    implicitHeight: 360
+
+    property string trackTitle: "Esperando Spotify..."
+    property string trackArtist: ""
+    property string trackAlbum: ""
+    property string trackArtUrl: ""
+    property string playerStatus: "Desconectado"
+    property string lyricsText: "Las letras aparecerán aquí cuando estén disponibles."
+    property bool isPlaying: false
+    property bool spotifyConnected: false
+    property real position: 0
+    property real length: 1
+    property real volume: 0.5
+    property bool seeking: false
+
+    function playerCommand(args) {
+        var command = "playerctl -p spotify " + args +
+                      " 2>/dev/null || playerctl " + args + " 2>/dev/null"
+        Quickshell.execDetached(["bash", "-lc", command])
+    }
+
+    function formatTime(seconds) {
+        var s = Math.max(0, Math.floor(seconds))
+        return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2)
+    }
+
+    // ------------------------------------------------
+    // INFORMACIÓN REAL DE SPOTIFY
+    // ------------------------------------------------
+
+    Process {
+        id: titleProcess
+        command: ["bash", "-lc", "playerctl -p spotify metadata --format '{{title}}' 2>/dev/null || playerctl metadata --format '{{title}}' 2>/dev/null || echo 'Spotify desconectado'"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var result = text.trim()
+                root.trackTitle = result !== "" ? result : "Spotify desconectado"
+                root.spotifyConnected = result !== "" && result !== "Spotify desconectado"
+            }
+        }
+    }
+
+    Process {
+        id: artistProcess
+        command: ["bash", "-lc", "playerctl -p spotify metadata --format '{{artist}}' 2>/dev/null || playerctl metadata --format '{{artist}}' 2>/dev/null || echo ''"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: root.trackArtist = text.trim()
+        }
+    }
+
+    Process {
+        id: albumProcess
+        command: ["bash", "-lc", "playerctl -p spotify metadata --format '{{album}}' 2>/dev/null || playerctl metadata --format '{{album}}' 2>/dev/null || echo ''"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: root.trackAlbum = text.trim()
+        }
+    }
+
+    Process {
+        id: artProcess
+        command: ["bash", "-lc", "playerctl -p spotify metadata --format '{{mpris:artUrl}}' 2>/dev/null || playerctl metadata --format '{{mpris:artUrl}}' 2>/dev/null || echo ''"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: root.trackArtUrl = text.trim()
+        }
+    }
+
+    Process {
+        id: statusProcess
+        command: ["bash", "-lc", "playerctl -p spotify status 2>/dev/null || playerctl status 2>/dev/null || echo 'Stopped'"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.playerStatus = text.trim()
+                root.isPlaying = root.playerStatus === "Playing"
+            }
+        }
+    }
+
+    Process {
+        id: posProcess
+        command: ["bash", "-lc", "playerctl -p spotify position 2>/dev/null || playerctl position 2>/dev/null || echo 0"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var p = parseFloat(text.trim())
+                if (!isNaN(p) && !root.seeking)
+                    root.position = p
+            }
+        }
+    }
+
+    Process {
+        id: lenProcess
+        command: ["bash", "-lc", "playerctl -p spotify metadata mpris:length 2>/dev/null | awk '{printf \"%.0f\", $1/1000000}' || echo 1"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var d = parseFloat(text.trim())
+                root.length = !isNaN(d) && d > 0 ? d : 1
+            }
+        }
+    }
+
+    Process {
+        id: volProcess
+        command: ["bash", "-lc", "wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print $2}' || echo 0.5"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var v = parseFloat(text.trim())
+                if (!isNaN(v))
+                    root.volume = Math.max(0, Math.min(1, v))
+            }
+        }
+    }
+
+    Process {
+        id: lyricsProcess
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var result = text.trim()
+                root.lyricsText = result !== ""
+                    ? result
+                    : "No se encontraron letras para esta canción."
+            }
+        }
+    }
+
+    Timer {
+        interval: 1500
+        running: true
+        repeat: true
+
+        onTriggered: {
+            if (!titleProcess.running) titleProcess.running = true
+            if (!artistProcess.running) artistProcess.running = true
+            if (!albumProcess.running) albumProcess.running = true
+            if (!artProcess.running) artProcess.running = true
+            if (!statusProcess.running) statusProcess.running = true
+            if (!posProcess.running) posProcess.running = true
+            if (!lenProcess.running) lenProcess.running = true
+            if (!volProcess.running) volProcess.running = true
+        }
+    }
+
+    onTrackTitleChanged: {
+        if (trackTitle !== "" &&
+            trackTitle !== "Spotify desconectado" &&
+            trackTitle !== "Esperando Spotify...") {
+            lyricsProcess.running = false
+            lyricsProcess.command = [
+                "bash", "-lc",
+                "if [ -f ~/.config/quickshell/minato-dms/get-lyrics.sh ]; then ~/.config/quickshell/minato-dms/get-lyrics.sh \"$1\" \"$2\"; else echo 'No hay un servicio de letras configurado.'; fi",
+                "--", root.trackTitle, root.trackArtist
+            ]
+            lyricsProcess.running = true
+        }
+    }
+
+    // ------------------------------------------------
+    // FONDO
+    // ------------------------------------------------
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 18
+        color: "#100D1D"
+        border.width: 1
+        border.color: "#443E5D91"
+
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#17102B" }
+            GradientStop { position: 0.55; color: "#100D1D" }
+            GradientStop { position: 1.0; color: "#0B1020" }
+        }
+    }
+
+    // Resplandor ambiental
+    Rectangle {
+        width: 330
+        height: 250
+        x: 15
+        y: 25
+        radius: 150
+        color: "#632E5DCE"
+        opacity: 0.10
+        z: 0
+    }
+
+    // ------------------------------------------------
+    // CABECERA
+    // ------------------------------------------------
+
+    Row {
+        id: header
+        x: 18
+        y: 10
+        width: parent.width - 36
+        height: 30
+        spacing: 9
+
+        Rectangle {
+            width: 27
+            height: 27
+            radius: 14
+            anchors.verticalCenter: parent.verticalCenter
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#A65CFF" }
+                GradientStop { position: 1; color: "#35BFFF" }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: "♫"
+                color: "white"
+                font.pixelSize: 17
+                font.bold: true
+            }
+        }
+
+        Text {
+            text: "MINATO MUSIC"
+            color: "#E9E7FF"
+            font.pixelSize: 12
+            font.bold: true
+            font.letterSpacing: 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
+
+        Item { width: 1; height: 1 }
+
+        Rectangle {
+            width: 105
+            height: 23
+            radius: 12
+            color: "#30243E62"
+            border.color: "#354E8BCB"
+            anchors.verticalCenter: parent.verticalCenter
+
+            Row {
+                anchors.centerIn: parent
+                spacing: 5
+
+                Rectangle {
+                    width: 6
+                    height: 6
+                    radius: 3
+                    color: root.spotifyConnected ? "#36E5A0" : "#8990A8"
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Text {
+                    text: root.spotifyConnected ? "SPOTIFY" : "DESCONECTADO"
+                    color: "#C9D6F4"
+                    font.pixelSize: 8
+                    font.bold: true
+                    font.letterSpacing: 1
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: 18
+        y: 44
+        width: parent.width - 36
+        height: 1
+        color: "#263D5279"
+    }
+
+    // ------------------------------------------------
+    // COLUMNA DE LA IZQUIERDA: REPRODUCTOR
+    // ------------------------------------------------
+
+    Item {
+        id: playerArea
+        x: 15
+        y: 51
+        width: 435
+        height: 295
+
+        // Resplandor detrás del disco
+        Rectangle {
+            id: discGlow
+            width: 132
+            height: 132
+            radius: 66
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 1
+            color: "#7D714BFF"
+            opacity: root.isPlaying ? 0.20 : 0.10
+        }
+
+        // Anillos exteriores
+        Rectangle {
+            width: 126
+            height: 126
+            radius: 63
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 4
+            color: "transparent"
+            border.width: 3
+            border.color: "#665C76FF"
+        }
+
+        Rectangle {
+            width: 114
+            height: 114
+            radius: 57
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 10
+            color: "transparent"
+            border.width: 2
+            border.color: "#6647BFFF"
+        }
+
+        // Carátula circular
+        Rectangle {
+            id: albumDisc
+            width: 100
+            height: 100
+            radius: 50
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 17
+            color: "#211A39"
+            border.width: 2
+            border.color: "#8C7AFFFF"
+            clip: true
+
+            Image {
+                id: albumImage
+                anchors.fill: parent
+                source: root.trackArtUrl
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                visible: status === Image.Ready
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: "♫"
+                color: "#C6A7FF"
+                font.pixelSize: 48
+                visible: albumImage.status !== Image.Ready
+            }
+
+            // Centro del disco
+            Rectangle {
+                width: 13
+                height: 13
+                radius: 7
+                anchors.centerIn: parent
+                color: "#171126"
+                border.width: 2
+                border.color: "#A68BFF"
+            }
+        }
+
+        // Datos de canción
+        Column {
+            x: 8
+            y: 139
+            width: parent.width - 16
+            spacing: 2
+
+            Text {
+                width: parent.width
+                text: root.trackTitle
+                color: "#F1EDFF"
+                font.pixelSize: 15
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
+
+            Text {
+                width: parent.width
+                text: root.trackArtist
+                color: "#B8A9E8"
+                font.pixelSize: 11
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
+
+            Text {
+                width: parent.width
+                text: root.trackAlbum
+                color: "#777B9C"
+                font.pixelSize: 9
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
+        }
+
+        // Visualizador decorativo
+        Row {
+            id: visualizer
+            x: 8
+            y: 191
+            width: parent.width - 16
+            height: 25
+            spacing: 3
+
+            Repeater {
+                model: 38
+
+                Rectangle {
+                    width: (visualizer.width - 111) / 38
+                    height: 5 + ((index * 17 + 13) % 19)
+                    radius: 3
+                    anchors.bottom: parent.bottom
+                    opacity: root.isPlaying ? 0.95 : 0.55
+
+                    color: index % 3 === 0 ? "#B45BFF"
+                         : index % 3 === 1 ? "#647CFF"
+                         : "#39C9F2"
+
+                    Behavior on height {
+                        NumberAnimation {
+                            duration: 400
+                            easing.type: Easing.InOutSine
+                        }
+                    }
+                }
+            }
+        }
+
+        // Progreso y tiempos
+        Column {
+            x: 7
+            y: 222
+            width: parent.width - 14
+            spacing: 1
+
+            Slider {
+                id: progressSlider
+                width: parent.width
+                height: 13
+                from: 0
+                to: Math.max(1, root.length)
+                value: root.position
+
+                onPressedChanged: {
+                    if (pressed)
+                        root.seeking = true
+                    else if (root.seeking) {
+                        root.seeking = false
+                        root.playerCommand("position " + Math.floor(value))
+                    }
+                }
+
+                background: Rectangle {
+                    x: progressSlider.leftPadding
+                    y: progressSlider.topPadding + progressSlider.availableHeight / 2 - 2
+                    width: progressSlider.availableWidth
+                    height: 4
+                    radius: 3
+                    color: "#34364F"
+
+                    Rectangle {
+                        width: progressSlider.visualPosition * parent.width
+                        height: parent.height
+                        radius: 3
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#A44EFF" }
+                            GradientStop { position: 1; color: "#38BFFF" }
+                        }
+                    }
+                }
+
+                handle: Rectangle {
+                    width: 9
+                    height: 9
+                    radius: 5
+                    x: progressSlider.leftPadding +
+                       progressSlider.visualPosition *
+                       (progressSlider.availableWidth - width)
+                    y: progressSlider.topPadding +
+                       progressSlider.availableHeight / 2 - height / 2
+                    color: "#F1E9FF"
+                    border.color: "#A65CFF"
+                    border.width: 1
+                }
+            }
+
+            Row {
+                width: parent.width
+
+                Text {
+                    text: root.formatTime(root.position)
+                    color: "#8589AA"
+                    font.pixelSize: 9
+                }
+
+                Item { width: 1; height: 1 }
+
+                Text {
+                    text: root.formatTime(root.length)
+                    color: "#8589AA"
+                    font.pixelSize: 9
+                    horizontalAlignment: Text.AlignRight
+                }
+            }
+        }
+
+        // Controles de reproducción
+        Row {
+            id: controls
+            y: 246
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: 43
+            spacing: 19
+
+            Text {
+                text: "⇄"
+                color: "#A99BCB"
+                font.pixelSize: 18
+                anchors.verticalCenter: parent.verticalCenter
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.playerCommand("shuffle Toggle")
+                }
+            }
+
+            Text {
+                text: "◀|"
+                color: "#E7E2FA"
+                font.pixelSize: 19
+                anchors.verticalCenter: parent.verticalCenter
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.playerCommand("previous")
+                }
+            }
+
+            Rectangle {
+                width: 43
+                height: 43
+                radius: 22
+                anchors.verticalCenter: parent.verticalCenter
+
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#9B5BFF" }
+                    GradientStop { position: 1; color: "#D34BD5" }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.width: 1
+                    border.color: "#BFA8FF"
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: root.isPlaying ? "Ⅱ" : "▶"
+                    color: "white"
+                    font.pixelSize: 22
+                    font.bold: true
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.playerCommand("play-pause")
+                }
+            }
+
+            Text {
+                text: "|▶"
+                color: "#E7E2FA"
+                font.pixelSize: 19
+                anchors.verticalCenter: parent.verticalCenter
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.playerCommand("next")
+                }
+            }
+
+            Text {
+                text: "↻"
+                color: "#A99BCB"
+                font.pixelSize: 20
+                anchors.verticalCenter: parent.verticalCenter
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.playerCommand("loop Track")
+                }
+            }
+        }
+
+        // Volumen del sistema
+        Row {
+            x: 22
+            y: 293
+            width: parent.width - 44
+            height: 15
+            spacing: 8
+
+            Text {
+                text: "◖"
+                color: "#A8B6D8"
+                font.pixelSize: 15
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Slider {
+                id: volumeSlider
+                width: parent.width - 50
+                height: 15
+                from: 0
+                to: 1
+                value: root.volume
+                anchors.verticalCenter: parent.verticalCenter
+
+                onMoved: {
+                    root.volume = value
+                    Quickshell.execDetached([
+                        "bash", "-lc",
+                        "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + value.toFixed(2)
+                    ])
+                }
+
+                background: Rectangle {
+                    x: volumeSlider.leftPadding
+                    y: volumeSlider.topPadding + volumeSlider.availableHeight / 2 - 2
+                    width: volumeSlider.availableWidth
+                    height: 4
+                    radius: 2
+                    color: "#34364F"
+
+                    Rectangle {
+                        width: volumeSlider.visualPosition * parent.width
+                        height: parent.height
+                        radius: 2
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#A44EFF" }
+                            GradientStop { position: 1; color: "#36C6F2" }
+                        }
+                    }
+                }
+
+                handle: Rectangle {
+                    width: 9
+                    height: 9
+                    radius: 5
+                    x: volumeSlider.leftPadding +
+                       volumeSlider.visualPosition *
+                       (volumeSlider.availableWidth - width)
+                    y: volumeSlider.topPadding +
+                       volumeSlider.availableHeight / 2 - height / 2
+                    color: "#EDE8FF"
+                    border.color: "#8E65FF"
+                    border.width: 1
+                }
+            }
+
+            Text {
+                text: Math.round(root.volume * 100)
+                color: "#8589AA"
+                font.pixelSize: 9
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+    }
+
+    // ------------------------------------------------
+    // COLUMNA DERECHA: LETRAS
+    // ------------------------------------------------
+
+    Rectangle {
+        id: lyricsPanel
+        x: 462
+        y: 54
+        width: parent.width - 477
+        height: parent.height - 70
+        radius: 13
+        color: "#241B2D"
+        border.width: 1
+        border.color: "#393D5C78"
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 11
+            spacing: 9
+
+            Row {
+                width: parent.width
+                height: 22
+
+                Text {
+                    text: "♫"
+                    color: "#A66BFF"
+                    font.pixelSize: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Text {
+                    text: "  LETRAS"
+                    color: "#E5DFFF"
+                    font.pixelSize: 10
+                    font.bold: true
+                    font.letterSpacing: 2
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: "#39435B75"
+            }
+
+            Flickable {
+                id: lyricsFlick
+                width: parent.width
+                height: parent.height - 35
+                clip: true
+                contentWidth: width
+                contentHeight: lyricsContent.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+
+                Text {
+                    id: lyricsContent
+                    width: parent.width
+                    text: root.lyricsText
+                    color: "#B8B5D0"
+                    font.pixelSize: 11
+                    lineHeight: 1.5
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                ScrollBar.vertical: ScrollBar {
+                    active: true
+                    policy: ScrollBar.AsNeeded
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,673 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Item {
+    id: root
+    implicitWidth: 820
+    implicitHeight: 340
+    clip: true
+
+    // ---------- Paleta ----------
+    readonly property color cText: "#F2F0FF"
+    readonly property color cDim: "#8A83A8"
+    readonly property color cBlue: "#5FB8FF"
+    readonly property color cPink: "#E94FC9"
+    readonly property color cPurple: "#8A4DFF"
+
+    // ---------- Estado ----------
+    property string trackTitle: "Sin reproducción"
+    property string trackArtist: ""
+    property string trackAlbum: ""
+    property string trackArtUrl: ""
+    property bool isPlaying: false
+    property bool liked: false
+    property real length: 1
+    property real volume: 0.5
+    property string loopMode: "None"     // None | Track | Playlist
+    property bool shuffleOn: false
+    property var lyricLines: []
+    property int currentLyric: -1
+    property bool lyricsLoading: false
+    property var barLevels: []
+
+    property real basePos: 0
+    property real baseTime: Date.now()
+    property real currentTime: 0
+
+    readonly property bool hasMedia: trackTitle !== "Sin reproducción"
+
+    onLyricLinesChanged: updateLyricIndex()
+    onCurrentLyricChanged: {
+        if (currentLyric >= 0)
+            lyricsList.positionViewAtIndex(currentLyric, ListView.Center)
+    }
+    Component.onCompleted: pollAll()
+
+    // ---------- Fondo ----------
+    Rectangle {
+        anchors.fill: parent
+        radius: 14
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#1E1638" }
+            GradientStop { position: 1.0; color: "#110D20" }
+        }
+    }
+
+    // ---------- Encabezado ----------
+    Rectangle {
+        id: backBtn
+        x: 14; y: 11
+        width: 30; height: 30; radius: 15
+        color: "#22FFFFFF"
+        Text { anchors.centerIn: parent; text: "‹"; color: root.cDim; font.pixelSize: 18 }
+    }
+    Rectangle {
+        id: logo
+        x: 52; y: 11
+        width: 30; height: 30; radius: 15
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "#7B6CFF" }
+            GradientStop { position: 1.0; color: "#E553C8" }
+        }
+        Text { anchors.centerIn: parent; text: "♪"; color: "white"; font.pixelSize: 15 }
+    }
+    Text {
+        x: 92; y: 18
+        text: "MINATOPLAYER"
+        color: root.cText
+        font.pixelSize: 14
+        font.bold: true
+        font.letterSpacing: 2
+    }
+
+    // ---------- Zona principal ----------
+    Item {
+        id: mainArea
+        x: 14; y: 60
+        width: 490; height: 266
+
+        // Disco con halo de colores
+        Item {
+            id: discBox
+            x: 0; y: (parent.height - 150) / 2
+            width: 150; height: 150
+
+            // Halo colorido que gira
+            Item {
+                id: glow
+                width: 190; height: 190
+                anchors.centerIn: parent
+
+                NumberAnimation on rotation {
+                    from: 0; to: 360
+                    duration: 12000
+                    loops: Animation.Infinite
+                    running: true
+                }
+
+                Repeater {
+                    model: [
+                        "#FF4FD8", "#4FC3FF", "#9B5CFF", "#FFD166",
+                        "#FF7A59", "#5CFFB1", "#3A86FF", "#FF3D7F"
+                    ]
+                    Rectangle {
+                        required property int index
+                        required property string modelData
+                        readonly property real ang: index * Math.PI / 4
+                        width: 74; height: 74; radius: 37
+                        x: 95 - 37 + Math.cos(ang) * 58
+                        y: 95 - 37 + Math.sin(ang) * 58
+                        color: modelData
+                        opacity: root.isPlaying ? 0.55 : 0.3
+                        Behavior on opacity { NumberAnimation { duration: 400 } }
+                    }
+                }
+            }
+
+            // Aro de brillo
+            Rectangle {
+                anchors.centerIn: parent
+                width: 150; height: 150; radius: 75
+                color: "transparent"
+                border.color: "#66FFFFFF"; border.width: 1
+            }
+
+            // Vinilo giratorio
+            Item {
+                id: vinyl
+                anchors.centerIn: parent
+                width: 140; height: 140
+
+                NumberAnimation on rotation {
+                    from: 0; to: 360
+                    duration: 14000
+                    loops: Animation.Infinite
+                    running: root.isPlaying
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#7FD0FF" }
+                        GradientStop { position: 0.5; color: "#6A6BFF" }
+                        GradientStop { position: 1.0; color: "#8B3FE8" }
+                    }
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 116; height: 116; radius: 58
+                    color: "transparent"
+                    border.color: "#33FFFFFF"; border.width: 1
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 92; height: 92; radius: 46
+                    color: "transparent"
+                    border.color: "#22FFFFFF"; border.width: 1
+                }
+            }
+
+            // Carátula fija encima
+            Rectangle {
+                anchors.centerIn: parent
+                visible: root.trackArtUrl !== ""
+                width: 84; height: 84; radius: 8
+                clip: true
+                color: "#201A2E"
+                Image {
+                    anchors.fill: parent
+                    source: root.trackArtUrl
+                    fillMode: Image.PreserveAspectCrop
+                }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                visible: root.trackArtUrl === ""
+                width: 80; height: 80; radius: 40
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#FFF6C7" }
+                    GradientStop { position: 0.5; color: "#F28BE0" }
+                    GradientStop { position: 1.0; color: "#7A5CFF" }
+                }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 9; height: 9; radius: 5
+                color: "#0B0814"
+            }
+        }
+
+        // Información y controles
+        Item {
+            id: infoBox
+            x: 180; y: (parent.height - 208) / 2
+            width: 310; height: 208
+
+            Text {
+                x: 0; y: 0
+                width: 270
+                text: root.trackTitle
+                color: root.cText
+                font.pixelSize: 18
+                font.bold: true
+                elide: Text.ElideRight
+            }
+            Text {
+                x: 276; y: 0
+                text: root.liked ? "♥" : "♡"
+                color: root.liked ? root.cPink : root.cDim
+                font.pixelSize: 18
+                MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.liked = !root.liked }
+            }
+            Text {
+                x: 0; y: 28
+                width: parent.width
+                text: root.hasMedia ? (root.trackArtist || "Artista desconocido") : ""
+                color: "#C4BDE0"
+                font.pixelSize: 13
+                elide: Text.ElideRight
+            }
+            Text {
+                x: 0; y: 48
+                width: parent.width
+                text: root.trackAlbum !== "" ? root.trackAlbum : "Música local"
+                color: root.cDim
+                font.pixelSize: 11
+                elide: Text.ElideRight
+            }
+
+            // Visualizador
+            Item {
+                x: 0; y: 70
+                width: parent.width; height: 30
+                Repeater {
+                    model: 36
+                    Rectangle {
+                        required property int index
+                        x: index * ((parent.width - 5) / 35)
+                        anchors.bottom: parent.bottom
+                        width: 5
+                        height: Math.max(3, (root.barLevels[index] || 0.15) * 30)
+                        radius: 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#F06BD0" }
+                            GradientStop { position: 1.0; color: "#7C4DFF" }
+                        }
+                    }
+                }
+            }
+
+            // Progreso
+            Item {
+                id: progressBox
+                x: 0; y: 108
+                width: parent.width; height: 12
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width; height: 4; radius: 2
+                    color: "#2E2748"
+                }
+                Rectangle {
+                    id: progressFill
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width * Math.min(1, root.currentTime / root.length)
+                    height: 4; radius: 2
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: root.cBlue }
+                        GradientStop { position: 1.0; color: root.cPink }
+                    }
+                }
+                Rectangle {
+                    x: Math.max(0, Math.min(progressBox.width - 10, progressFill.width - 5))
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 10; height: 10; radius: 5
+                    color: root.cText
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    onClicked: (mouse) => root.seekTo(Math.max(0, Math.min(1, (mouse.x - 6) / progressBox.width)) * root.length)
+                }
+            }
+            Text {
+                x: 0; y: 122
+                text: root.fmt(root.currentTime)
+                color: root.cDim; font.pixelSize: 10
+            }
+            Text {
+                x: 250; y: 122
+                width: 60
+                horizontalAlignment: Text.AlignRight
+                text: root.fmt(root.length)
+                color: root.cDim; font.pixelSize: 10
+            }
+
+            // Controles
+            Item {
+                x: 0; y: 142
+                width: parent.width; height: 44
+
+                // Aleatorio
+                Text {
+                    x: 0; y: 8; width: 30
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "⇄"
+                    color: root.shuffleOn ? root.cPink : root.cDim
+                    font.pixelSize: 16
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.toggleShuffle() }
+                }
+                // Anterior
+                Text {
+                    x: 66; y: 6; width: 30
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "⏮"; color: root.cText; font.pixelSize: 20
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.control("previous") }
+                }
+                // Play / pausa
+                Rectangle {
+                    x: 130; y: 0
+                    width: 44; height: 44; radius: 22
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#C27BFF" }
+                        GradientStop { position: 1.0; color: "#7A3FE6" }
+                    }
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 5
+                        visible: root.isPlaying
+                        Rectangle { width: 5; height: 16; radius: 2; color: root.cText }
+                        Rectangle { width: 5; height: 16; radius: 2; color: root.cText }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: 2
+                        visible: !root.isPlaying
+                        text: "▶"; color: root.cText; font.pixelSize: 18
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: root.control("play-pause") }
+                }
+                // Siguiente
+                Text {
+                    x: 202; y: 6; width: 30
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "⏭"; color: root.cText; font.pixelSize: 20
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.control("next") }
+                }
+                // Repetir
+                Text {
+                    x: 280; y: 8; width: 30
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.loopMode === "Track" ? "🔂" : "↻"
+                    color: root.loopMode === "None" ? root.cDim : root.cPink
+                    font.pixelSize: 16
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.toggleLoop() }
+                }
+            }
+
+            // Volumen
+            Item {
+                x: 0; y: 190
+                width: parent.width; height: 18
+
+                Text {
+                    x: 0; y: 2; width: 30
+                    text: "Vol"; color: root.cDim; font.pixelSize: 11
+                }
+                Item {
+                    x: 36; y: 2
+                    width: 240; height: 14
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width; height: 4; radius: 2
+                        color: "#2E2748"
+                    }
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width * Math.min(1, root.volume)
+                        height: 4; radius: 2
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: root.cBlue }
+                            GradientStop { position: 1.0; color: root.cPink }
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onPressed: (mouse) => root.setVolume(mouse.x / width)
+                        onPositionChanged: (mouse) => { if (pressed) root.setVolume(mouse.x / width) }
+                    }
+                }
+                Text {
+                    x: 282; y: 2; width: 28
+                    horizontalAlignment: Text.AlignRight
+                    text: Math.round(root.volume * 100).toString()
+                    color: root.cDim; font.pixelSize: 11
+                }
+            }
+        }
+    }
+
+    // ---------- Panel de letra ----------
+    Rectangle {
+        id: lyricsPanel
+        x: root.width - width - 14
+        y: 60
+        width: 290; height: 266
+        radius: 14
+        color: "#E6140F24"
+        border.color: "#22FFFFFF"; border.width: 1
+
+        Text {
+            x: 14; y: 12
+            text: "♪  Letra"
+            color: root.cText
+            font.pixelSize: 13
+            font.bold: true
+        }
+        Text {
+            x: 14; y: 34
+            width: parent.width - 28
+            text: root.hasMedia ? "Letra obtenida de internet · " + root.trackTitle : ""
+            color: root.cDim
+            font.pixelSize: 9
+            elide: Text.ElideRight
+        }
+
+        ListView {
+            id: lyricsList
+            x: 14; y: 56
+            width: parent.width - 28
+            height: parent.height - 56 - 10
+            clip: true
+            spacing: 2
+            model: root.lyricLines
+            boundsBehavior: Flickable.StopAtBounds
+            Behavior on contentY { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+
+            delegate: Text {
+                required property int index
+                required property var modelData
+                width: ListView.view.width
+                text: modelData.text
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+                topPadding: 6
+                bottomPadding: 6
+                font.pixelSize: index === root.currentLyric ? 16 : 13
+                font.bold: index === root.currentLyric
+                color: index === root.currentLyric ? root.cText : "#B5AED0"
+                opacity: index === root.currentLyric
+                         ? 1
+                         : Math.max(0.3, 0.85 - Math.abs(index - root.currentLyric) * 0.12)
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+            }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            visible: root.lyricLines.length === 0
+            text: root.lyricsLoading ? "Cargando letra..."
+                : (root.hasMedia ? "Sin letra" : "Reproduce una canción")
+            color: root.cDim
+            font.pixelSize: 12
+        }
+    }
+
+    // ---------- Lógica ----------
+    function fmt(s) {
+        var t = Math.max(0, Math.floor(s))
+        var m = Math.floor(t / 60)
+        var r = t % 60
+        return m + ":" + (r < 10 ? "0" : "") + r
+    }
+
+    function pollAll() {
+        metaProc.running = true
+        posProc.running = true
+        volProc.running = true
+        modeProc.running = true
+    }
+
+    function control(action) {
+        ctrlProc.command = ["bash", "-lc", "playerctl " + action + " 2>/dev/null || true"]
+        ctrlProc.running = true
+        quickRefresh.restart()
+    }
+
+    function toggleLoop() {
+        var next = root.loopMode === "Track" ? "None" : "Track"
+        root.loopMode = next
+        ctrlProc.command = ["bash", "-lc", "playerctl loop " + next + " 2>/dev/null || true"]
+        ctrlProc.running = true
+        quickRefresh.restart()
+    }
+
+    function toggleShuffle() {
+        root.shuffleOn = !root.shuffleOn
+        ctrlProc.command = ["bash", "-lc", "playerctl shuffle " + (root.shuffleOn ? "On" : "Off") + " 2>/dev/null || true"]
+        ctrlProc.running = true
+        quickRefresh.restart()
+    }
+
+    function seekTo(sec) {
+        root.basePos = sec
+        root.baseTime = Date.now()
+        seekProc.command = ["bash", "-lc", "playerctl position " + sec.toFixed(1) + " 2>/dev/null || true"]
+        seekProc.running = true
+    }
+
+    function setVolume(v) {
+        var c = Math.max(0, Math.min(1, v))
+        root.volume = c
+        setVolProc.command = ["bash", "-lc", "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + c.toFixed(2)]
+        setVolProc.running = true
+    }
+
+    function applyMeta(raw) {
+        var p = raw.trim().split("@@")
+        root.isPlaying = p[0] === "Playing"
+        var title = (p[1] || "").trim() || "Sin reproducción"
+        var artist = (p[2] || "").trim()
+        root.trackAlbum = (p[3] || "").trim()
+        root.trackArtUrl = (p[4] || "").trim()
+        var len = parseFloat(p[5])
+        root.length = len > 0 ? len / 1000000 : 1
+
+        if (title !== root.trackTitle || artist !== root.trackArtist) {
+            root.trackTitle = title
+            root.trackArtist = artist
+            root.fetchLyrics()
+        }
+    }
+
+    function applyModes(raw) {
+        var p = raw.trim().split("@@")
+        var lm = (p[0] || "None").trim()
+        if (lm === "Track" || lm === "Playlist" || lm === "None") root.loopMode = lm
+        root.shuffleOn = (p[1] || "").trim() === "On"
+    }
+
+    function fetchLyrics() {
+        if (!root.hasMedia) {
+            root.lyricLines = []
+            root.lyricsLoading = false
+            return
+        }
+        lyricsProc.running = false
+        lyricsProc.command = ["bash", "-lc", "~/.config/quickshell/minato-dms/get-lyrics.sh \"$1\" \"$2\"",
+                              "--", root.trackTitle, root.trackArtist]
+        root.lyricLines = []
+        root.lyricsLoading = true
+        lyricsProc.running = true
+    }
+
+    function parseLyrics(raw) {
+        var out = []
+        var re = /^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/
+        var lines = raw.split("\n")
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim()
+            if (line === "") continue
+            var m = re.exec(line)
+            if (m) {
+                out.push({ t: parseInt(m[1]) * 60 + parseFloat(m[2]), text: m[3].trim() })
+            } else if (!/^\[\w+:/.test(line)) {
+                out.push({ t: -1, text: line })
+            }
+        }
+        return out
+    }
+
+    function updateLyricIndex() {
+        var n = root.lyricLines.length
+        if (n === 0) {
+            root.currentLyric = -1
+            return
+        }
+        var now = root.currentTime + 0.25
+        var idx = 0
+        if (root.lyricLines[0].t >= 0) {
+            for (var i = 0; i < n; i++) {
+                var t = root.lyricLines[i].t
+                if (t >= 0 && t <= now) idx = i
+            }
+        } else {
+            idx = Math.min(n - 1, Math.floor(now / Math.max(root.length, 1) * n))
+        }
+        if (idx !== root.currentLyric) root.currentLyric = idx
+    }
+
+    // ---------- Procesos ----------
+    Process {
+        id: metaProc
+        command: ["bash", "-lc", "playerctl metadata --format '{{status}}@@{{title}}@@{{artist}}@@{{album}}@@{{mpris:artUrl}}@@{{mpris:length}}' 2>/dev/null || echo 'Stopped@@Sin reproducción'"]
+        stdout: StdioCollector { onStreamFinished: root.applyMeta(text) }
+    }
+    Process {
+        id: posProc
+        command: ["bash", "-lc", "playerctl position 2>/dev/null || echo 0"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.basePos = parseFloat(text.trim()) || 0
+                root.baseTime = Date.now()
+            }
+        }
+    }
+    Process {
+        id: modeProc
+        command: ["bash", "-lc", "echo \"$(playerctl loop 2>/dev/null || echo None)@@$(playerctl shuffle 2>/dev/null || echo Off)\""]
+        stdout: StdioCollector { onStreamFinished: root.applyModes(text) }
+    }
+    Process {
+        id: volProc
+        command: ["bash", "-lc", "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print $2}'"]
+        stdout: StdioCollector { onStreamFinished: root.volume = parseFloat(text.trim()) || 0 }
+    }
+    Process {
+        id: lyricsProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.lyricsLoading = false
+                root.lyricLines = root.parseLyrics(text)
+            }
+        }
+    }
+    Process { id: ctrlProc }
+    Process { id: seekProc }
+    Process { id: setVolProc }
+
+    Timer {
+        interval: 1000; running: true; repeat: true
+        onTriggered: root.pollAll()
+    }
+    Timer {
+        id: quickRefresh
+        interval: 300
+        onTriggered: root.pollAll()
+    }
+    Timer {
+        interval: 100; running: true; repeat: true
+        onTriggered: {
+            if (root.isPlaying)
+                root.currentTime = Math.min(root.length, root.basePos + (Date.now() - root.baseTime) / 1000)
+            else
+                root.currentTime = root.basePos
+            root.updateLyricIndex()
+        }
+    }
+    Timer {
+        interval: 150; running: true; repeat: true
+        onTriggered: {
+            var a = []
+            for (var i = 0; i < 36; i++) {
+                var edge = 1 - Math.abs(i - 17.5) / 18
+                a.push(root.isPlaying ? 0.2 + Math.random() * 0.8 * (0.5 + edge * 0.5) : 0.12)
+            }
+            root.barLevels = a
+        }
+    }
+}

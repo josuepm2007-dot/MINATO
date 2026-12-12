@@ -1,0 +1,248 @@
+import Quickshell
+import Quickshell.Widgets
+import Quickshell.Io
+import QtQuick
+
+PanelWindow {
+    id: root
+
+    implicitWidth: 560
+    implicitHeight: 124
+
+    anchors {
+        left: true
+        bottom: true
+    }
+
+    margins {
+        left: (screen.width - implicitWidth) / 2
+        bottom: 0
+    }
+
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+
+    property real hoverX: -1
+    property int iconSize: 48
+    property real maxZoom: 1.40
+    property real zoomRadius: 198
+
+    property var apps: []
+
+    function loadApps() {
+        try {
+            let loadedApps = JSON.parse(appsFile.text())
+
+            if (Array.isArray(loadedApps)) {
+                root.apps = loadedApps
+                console.log("MINATO Dock: aplicaciones cargadas:", root.apps.length)
+            } else {
+                console.warn("MINATO Dock: apps.json no contiene una lista")
+            }
+        } catch (error) {
+            console.warn("MINATO Dock: error leyendo apps.json:", error)
+        }
+    }
+
+    FileView {
+        id: appsFile
+
+        path: Qt.resolvedUrl("./apps.json")
+        blockLoading: true
+        watchChanges: true
+
+        onFileChanged: reload()
+        onLoaded: root.loadApps()
+    }
+
+    Component.onCompleted: root.loadApps()
+
+    // Fondo flotante
+    Rectangle {
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: 10
+        }
+
+        width: dockRow.width + 24
+        height: 72
+        radius: 24
+        color: "#D9161928"
+
+        border.width: 1
+        border.color: "#55C9A7F0"
+    }
+
+    // Fila de aplicaciones
+    Row {
+        id: dockRow
+
+        width: root.apps.length * 66
+        height: 100
+
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: 8
+        }
+
+        spacing: 0
+
+        Repeater {
+            model: root.apps
+
+            delegate: Item {
+                id: dockItem
+
+                required property var modelData
+                required property int index
+
+                width: 66
+                height: 100
+
+                property real magnification: {
+                    if (root.hoverX < 0)
+                        return 1.0
+
+                    let center = index * 66 + 33
+                    let distance = Math.abs(root.hoverX - center)
+                    let influence = Math.max(
+                        0,
+                        1 - distance / root.zoomRadius
+                    )
+
+                    return 1 + (root.maxZoom - 1) * influence
+                }
+
+                // Icono
+                Item {
+                    id: iconContainer
+
+                    width: root.iconSize
+                    height: root.iconSize
+
+                    x: (parent.width - width) / 2
+                    y: 28 - (dockItem.magnification - 1) * 30
+
+                    scale: dockItem.magnification
+                    transformOrigin: Item.Bottom
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 170
+                            easing.type: Easing.OutBack
+                        }
+                    }
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 170
+                            easing.type: Easing.OutBack
+                        }
+                    }
+
+                    IconImage {
+                        anchors.fill: parent
+
+                        source: Quickshell.iconPath(
+                            dockItem.modelData.icon
+                        )
+
+                        asynchronous: true
+                        mipmap: true
+                    }
+                }
+
+                // Nombre de la aplicación al pasar el cursor
+                Rectangle {
+                    id: appTooltip
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 0
+
+                    width: tooltipText.implicitWidth + 20
+                    height: 26
+                    radius: 8
+
+                    color: "#F01B1D2B"
+                    border.width: 1
+                    border.color: "#665F4B8B"
+
+                    opacity: hoverArea.containsMouse ? 1 : 0
+                    visible: opacity > 0
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 130
+                        }
+                    }
+
+                    Text {
+                        id: tooltipText
+
+                        anchors.centerIn: parent
+
+                        text: dockItem.modelData.name
+                        color: "#FFFFFF"
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                    }
+                }
+
+                // Interacción del icono
+                MouseArea {
+                    id: hoverArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+
+                    onPositionChanged: {
+                        root.hoverX = mapToItem(
+                            dockRow,
+                            mouseX,
+                            mouseY
+                        ).x
+                    }
+
+                    onEntered: {
+                        root.hoverX = mapToItem(
+                            dockRow,
+                            mouseX,
+                            mouseY
+                        ).x
+                    }
+
+                    onExited: {
+                        root.hoverX = -1
+                    }
+
+                    Timer {
+                        id: singleClickTimer
+                        interval: 100
+                        repeat: false
+                        onTriggered: {
+                            let cmd = dockItem.modelData.command
+                            let app = cmd[0].split("/").pop()
+
+                            Quickshell.execDetached([
+                                "/bin/bash",
+                                Qt.resolvedUrl("./minato-action.sh").toString().replace("file://", ""),
+                                app,
+                                "toggle",
+                                ...cmd
+                            ])
+                        }
+                    }
+
+                    onClicked: singleClickTimer.start()
+
+                    onDoubleClicked: {
+                        singleClickTimer.stop()
+                        Quickshell.execDetached(dockItem.modelData.command)
+                    }
+                }
+            }
+        }
+    }
+}

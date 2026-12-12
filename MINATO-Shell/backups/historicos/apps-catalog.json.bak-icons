@@ -1,0 +1,470 @@
+[
+  {
+    "name": "Add Bluetooth Device",
+    "icon": "preferences-system-bluetooth",
+    "command": [
+      "bluedevil-wizard"
+    ]
+  },
+  {
+    "name": "Additional Drivers",
+    "icon": "jockey",
+    "command": [
+      "lxqt-sudo",
+      "/usr/bin/software-properties-qt",
+      "--open-tab=4"
+    ]
+  },
+  {
+    "name": "Ark",
+    "icon": "ark",
+    "command": [
+      "ark"
+    ]
+  },
+  {
+    "name": "Bluetooth File Transfer",
+    "icon": "preferences-system-bluetooth",
+    "command": [
+      "bluedevil-sendfile",
+      "-k"
+    ]
+  },
+  {
+    "name": "Crashed Processes Viewer",
+    "icon": "tools-report-bug",
+    "command": [
+      "drkonqi-coredump-gui"
+    ]
+  },
+  {
+    "name": "Discover",
+    "icon": "plasmadiscover",
+    "command": [
+      "plasma-discover"
+    ]
+  },
+  {
+    "name": "Dolphin",
+    "icon": "org.kde.dolphin",
+    "command": [
+      "dolphin"
+    ]
+  },
+  {
+    "name": "Driver Manager",
+    "icon": "emblem-system-symbolic",
+    "command": [
+      "kubuntu-driver-manager"
+    ]
+  },
+  {
+    "name": "Elisa",
+    "icon": "elisa",
+    "command": [
+      "elisa"
+    ]
+  },
+  {
+    "name": "Emoji Selector",
+    "icon": "preferences-desktop-emoticons",
+    "command": [
+      "plasma-emojier"
+    ]
+  },
+  {
+    "name": "Firefox",
+    "icon": "/snap/firefox/current/default256.png",
+    "command": [
+      "/snap/bin/firefox"
+    ]
+  },
+  {
+    "name": "Gwenview",
+    "icon": "gwenview",
+    "command": [
+      "gwenview"
+    ]
+  },
+  {
+    "name": "Haruna",
+    "icon": "haruna",
+    "command": [
+      "haruna"
+    ]
+  },
+  {
+    "name": "Help Center",
+    "icon": "help-browser",
+    "command": [
+      "khelpcenter"
+    ]
+  },
+  {
+    "name": "HOW-TO Guides",
+    "icon": "kubuntu-web-link",
+    "command": [
+      "xdg-open",
+      "https://kfocus.org/support/wf"
+    ]
+  },
+  {
+    "name": "Htop",
+    "icon": "htop",
+    "command": [
+      "htop"
+    ]
+  },
+  {
+    "name": "Info Center",
+    "icon": "hwinfo",
+    "command": [
+      "kinfocenter"
+    ]
+  },
+  {
+    "name": "Input Method",
+    "icon": "input-keyboard",
+    "command": [
+      "im-config"
+    ]
+  },
+  {
+    "name": "Kate",
+    "icon": "kate",
+    "command": [
+      "kate",
+      "-b"
+    ]
+  },
+  {
+    "name": "KCalc",
+    "icon": "accessories-calculator",
+    "command": [
+      "kcalc"
+    ]
+  },
+  {
+    "name": "KCharSelect",
+    "icon": "accessories-character-map",
+    "command": [
+      "kcharselect",
+      "--qwindowtitle"
+    ]
+  },
+  {
+    "name": "KDE Connect",
+    "icon": "kdeconnect",
+    "command": [
+      "kdeconnect-app"
+    ]
+  },
+  {
+    "name": "KDE Connect Indicator",
+    "icon": "kdeconnect",
+    "command": [
+      "kdeconnect-indicator"
+    ]
+  },
+  {
+    "name": "KDE Connect SMS",
+    "icon": "kdeconnect",
+    "command": [
+      "kdeconnect-sms"
+    ]
+  },
+  {
+    "name": "KDE Partition Manager",
+    "icon": "partitionmanager",
+    "command": [
+      "partitionmanager"
+    ]
+  },
+  {
+    "name": "KDE System Settings",
+    "icon": "preferences-system",
+    "command": [
+      "systemsettings"
+    ]
+  },
+  {
+    "name": "KMahjongg",
+    "icon": "kmahjongg",
+    "command": [
+      "kmahjongg",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "KMines",
+    "icon": "kmines",
+    "command": [
+      "kmines",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "Konsole",
+    "icon": "utilities-terminal",
+    "command": [
+      "konsole"
+    ]
+  },
+  {
+    "name": "KPatience",
+    "icon": "kpat",
+    "command": [
+      "kpat",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "KSudoku",
+    "icon": "ksudoku",
+    "command": [
+      "ksudoku",
+      "-qwindowicon",
+      "ksudoku",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "KSystemLog",
+    "icon": "utilities-log-viewer",
+    "command": [
+      "pkexec",
+      "env",
+      "DISPLAY=$DISPLAY",
+      "XAUTHORITY=$XAUTHORITY",
+      "QT_STYLE_OVERRIDE=Breeze",
+      "ksystemlog",
+      "-qwindowtitle"
+    ]
+  },
+  {
+    "name": "Kubuntu Website",
+    "icon": "kubuntu-web-link",
+    "command": [
+      "xdg-open",
+      "https://kubuntu.org"
+    ]
+  },
+  {
+    "name": "Kvantum Manager",
+    "icon": "kvantum",
+    "command": [
+      "kvantummanager"
+    ]
+  },
+  {
+    "name": "KWalletManager",
+    "icon": "kwalletmanager",
+    "command": [
+      "kwalletmanager5"
+    ]
+  },
+  {
+    "name": "LibreOffice",
+    "icon": "libreoffice-startcenter",
+    "command": [
+      "libreoffice"
+    ]
+  },
+  {
+    "name": "LibreOffice Calc",
+    "icon": "libreoffice-calc",
+    "command": [
+      "libreoffice",
+      "--calc"
+    ]
+  },
+  {
+    "name": "LibreOffice Draw",
+    "icon": "libreoffice-draw",
+    "command": [
+      "libreoffice",
+      "--draw"
+    ]
+  },
+  {
+    "name": "LibreOffice Impress",
+    "icon": "libreoffice-impress",
+    "command": [
+      "libreoffice",
+      "--impress"
+    ]
+  },
+  {
+    "name": "LibreOffice Math",
+    "icon": "libreoffice-math",
+    "command": [
+      "libreoffice",
+      "--math"
+    ]
+  },
+  {
+    "name": "LibreOffice Writer",
+    "icon": "libreoffice-writer",
+    "command": [
+      "libreoffice",
+      "--writer"
+    ]
+  },
+  {
+    "name": "Manage Software",
+    "icon": "kubuntu-manage-software",
+    "command": [
+      "kubuntu-manage-software"
+    ]
+  },
+  {
+    "name": "Menu Editor",
+    "icon": "kmenuedit",
+    "command": [
+      "kmenuedit"
+    ]
+  },
+  {
+    "name": "NeoChat",
+    "icon": "org.kde.neochat",
+    "command": [
+      "neochat"
+    ]
+  },
+  {
+    "name": "Okular",
+    "icon": "okular",
+    "command": [
+      "okular"
+    ]
+  },
+  {
+    "name": "Qrca",
+    "icon": "org.kde.qrca",
+    "command": [
+      "qrca"
+    ]
+  },
+  {
+    "name": "Remmina",
+    "icon": "org.remmina.Remmina",
+    "command": [
+      "remmina-file-wrapper"
+    ]
+  },
+  {
+    "name": "Report a problem...",
+    "icon": "apport",
+    "command": [
+      "/usr/share/apport/apport-kde",
+      "-f"
+    ]
+  },
+  {
+    "name": "Restore desktop links",
+    "icon": "internet-web-browser-symbolic",
+    "command": [
+      "kubuntu-restore-desktop-links"
+    ]
+  },
+  {
+    "name": "Skanpage",
+    "icon": "skanpage",
+    "command": [
+      "skanpage"
+    ]
+  },
+  {
+    "name": "Software Sources",
+    "icon": "applications-other",
+    "command": [
+      "lxqt-sudo",
+      "-E",
+      "software-properties-qt"
+    ]
+  },
+  {
+    "name": "Spectacle",
+    "icon": "spectacle",
+    "command": [
+      "/usr/bin/spectacle"
+    ]
+  },
+  {
+    "name": "Spotify",
+    "icon": "spotify-client",
+    "command": [
+      "spotify"
+    ]
+  },
+  {
+    "name": "Startup Disk Creator",
+    "icon": "usb-creator-kde",
+    "command": [
+      "usb-creator-kde"
+    ]
+  },
+  {
+    "name": "Synaptic Package Manager",
+    "icon": "synaptic",
+    "command": [
+      "synaptic-pkexec"
+    ]
+  },
+  {
+    "name": "System Monitor",
+    "icon": "utilities-system-monitor",
+    "command": [
+      "plasma-systemmonitor"
+    ]
+  },
+  {
+    "name": "System Settings",
+    "icon": "preferences-system",
+    "command": [
+      "systemsettings"
+    ]
+  },
+  {
+    "name": "TeXInfo",
+    "icon": "dialog-information",
+    "command": [
+      "info"
+    ]
+  },
+  {
+    "name": "Thunderbird Mail",
+    "icon": "/snap/thunderbird/current/meta/gui/thunderbird.png",
+    "command": [
+      "/snap/bin/thunderbird"
+    ]
+  },
+  {
+    "name": "Vim",
+    "icon": "gvim",
+    "command": [
+      "vim"
+    ]
+  },
+  {
+    "name": "Visual Studio Code",
+    "icon": "vscode",
+    "command": [
+      "/usr/share/code/code"
+    ]
+  },
+  {
+    "name": "Wacom Tablet finder",
+    "icon": "preferences-desktop-tablet",
+    "command": [
+      "kde_wacom_tabletfinder"
+    ]
+  },
+  {
+    "name": "Welcome Center",
+    "icon": "start-here-kde-plasma",
+    "command": [
+      "plasma-welcome"
+    ]
+  }
+]

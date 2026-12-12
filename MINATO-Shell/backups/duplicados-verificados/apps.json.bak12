@@ -1,0 +1,37 @@
+[
+    {
+        "name": "Dolphin",
+        "icon": "org.kde.dolphin",
+        "command": ["dolphin"]
+    },
+    {
+        "name": "Visual Studio Code",
+        "icon": "vscode",
+        "command": ["/usr/share/code/code"]
+    },
+    {
+        "name": "Konsole",
+        "icon": "utilities-terminal",
+        "command": ["konsole"]
+    },
+    {
+        "name": "Spotify",
+        "icon": "spotify-client",
+        "command": ["spotify"]
+    },
+    {
+        "name": "Elisa",
+        "icon": "elisa",
+        "command": ["elisa"]
+    },
+    {
+        "name": "Discover",
+        "icon": "plasmadiscover",
+        "command": ["plasma-discover"]
+    },
+    {
+        "name": "Configuración",
+        "icon": "preferences-system",
+        "command": ["systemsettings"]
+    }
+]
