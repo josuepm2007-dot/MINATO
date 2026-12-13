@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import "config"
-import "components"
+import "../config"
+import "../components"
 
 Item {
     id: root
@@ -248,7 +248,7 @@ Item {
         // Vivid Cyberpunk Room Backdrop matching Web Preview
         Image {
             anchors.fill: parent
-            source: "brillo.png"
+            source: "../assets/brillo.png"
             fillMode: Image.PreserveAspectCrop
             opacity: 0.76
         }

@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import "config"
-import "components"
+import "../config"
+import "../components"
 
 Item {
     id: root
@@ -300,7 +300,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: "blutu.png"
+            source: "../assets/blutu.png"
             fillMode: Image.PreserveAspectCrop
             opacity: 0.78
         }
@@ -335,12 +335,12 @@ Item {
                     spacing: 8
 
                     // Power Ring + Status Header
-                    ColumnLayout {
+                    Column {
                         Layout.fillWidth: true
                         spacing: 5
 
                         Rectangle {
-                            Layout.alignment: Qt.AlignHCenter
+                            anchors.horizontalCenter: parent.horizontalCenter
                             width: 86; height: 86; radius: 43
                             color: root.powered ? Qt.rgba(0.09, 0.05, 0.26, 0.90) : Qt.rgba(0.11, 0.07, 0.23, 0.85)
                             border.width: 2
@@ -380,7 +380,8 @@ Item {
                         }
 
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
                             text: "Bluetooth"
                             color: "#F4F0FF"
                             font.pixelSize: 20
@@ -388,7 +389,7 @@ Item {
                         }
 
                         Row {
-                            Layout.alignment: Qt.AlignHCenter
+                            anchors.horizontalCenter: parent.horizontalCenter
                             spacing: 6
                             Rectangle {
                                 width: 8; height: 8; radius: 4
@@ -406,9 +407,10 @@ Item {
                             }
                         }
 
+                        Item { width: 1; height: 2 }
+
                         Rectangle {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: 2
+                            anchors.horizontalCenter: parent.horizontalCenter
                             width: 174; height: 27; radius: 14
                             opacity: root.powered ? 1.0 : 0.45
                             color: (root.discoverable && root.powered) ? Qt.rgba(0.0, 0.90, 1.0, 0.22) : Qt.rgba(0.11, 0.06, 0.28, 0.85)

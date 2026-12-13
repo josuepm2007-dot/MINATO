@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import "config"
-import "components"
+import "../config"
+import "../components"
 
 Item {
     id: root
@@ -601,7 +601,7 @@ Item {
         // Vivid Skyline Backdrop matching Web Preview
         Image {
             anchors.fill: parent
-            source: "wifi.png"
+            source: "../assets/wifi.png"
             fillMode: Image.PreserveAspectCrop
             opacity: 0.76
         }

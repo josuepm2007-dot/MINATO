@@ -67,7 +67,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: Qt.resolvedUrl("fondo.jpg")
+            source: Qt.resolvedUrl("assets/fondo.jpg")
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }

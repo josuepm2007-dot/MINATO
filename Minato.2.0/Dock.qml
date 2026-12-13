@@ -198,7 +198,7 @@ PanelWindow {
 
     FileView {
         id: catalogFile
-        path: Qt.resolvedUrl("./apps-catalog.json")
+        path: Qt.resolvedUrl("./data/apps-catalog.json")
         blockLoading: true
         watchChanges: true
         onFileChanged: reload()
@@ -222,7 +222,7 @@ PanelWindow {
 
     FileView {
         id: appsFile
-        path: Qt.resolvedUrl("./apps.json")
+        path: Qt.resolvedUrl("./data/apps.json")
         blockLoading: true
         watchChanges: true
         onFileChanged: reload()
@@ -429,7 +429,7 @@ Component.onCompleted: root.syncDockModel()
 
                                 Quickshell.execDetached([
                                     "/bin/bash",
-                                    Qt.resolvedUrl("./minato-action.sh").toString().replace("file://", ""),
+                                    Qt.resolvedUrl("./scripts/minato-action.sh").toString().replace("file://", ""),
                                     app, ...cmd
                                 ])
                             }
@@ -532,7 +532,7 @@ anchors.verticalCenterOffset: 20
                             anchors.fill: parent
                             onClicked: Quickshell.execDetached([
                                 "/bin/bash",
-                                Qt.resolvedUrl("./minato-kickoff-toggle.sh").toString().replace("file://", "")
+                                Qt.resolvedUrl("./scripts/minato-kickoff-toggle.sh").toString().replace("file://", "")
                             ])
                         }
                     }

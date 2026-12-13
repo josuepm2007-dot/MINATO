@@ -74,7 +74,7 @@ catalog = sorted(
     key=lambda app: app["name"].casefold()
 )
 
-output = Path(__file__).parent / "apps-catalog.json"
+output = Path(__file__).parent.parent / "data" / "apps-catalog.json"
 new_content = json.dumps(catalog, ensure_ascii=False, indent=2)
 if not output.exists() or output.read_text(encoding="utf-8") != new_content:
     output.write_text(new_content, encoding="utf-8")

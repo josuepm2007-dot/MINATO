@@ -192,7 +192,7 @@ PanelWindow {
 
         command: [
             "bash",
-            "/home/jos_prrls/.config/quickshell/MINATO-Shell/monitor.sh"
+            Qt.resolvedUrl("./scripts/monitor.sh").toString().replace("file://", "")
         ]
 
         running: true
@@ -364,7 +364,7 @@ PanelWindow {
                             onClicked: {
                                 Quickshell.execDetached([
                                     "/bin/bash",
-                                    "/home/jos_prrls/.config/quickshell/MINATO-Shell/minato-action.sh",
+                                    Qt.resolvedUrl("./scripts/minato-action.sh").toString().replace("file://", ""),
                                     modelData.app,
                                     "toggle",
                                     ...modelData.command

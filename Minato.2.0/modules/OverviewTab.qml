@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import "config"
-import "components"
+import "../config"
+import "../components"
 
 Item {
     id: root
@@ -390,7 +390,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: "fondo.jpg"
+            source: "../assets/fondo.jpg"
             fillMode: Image.PreserveAspectCrop
             opacity: 0.56
         }

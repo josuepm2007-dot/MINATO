@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import "config"
-import "components"
+import "../config"
+import "../components"
 
 Item {
     id: root
@@ -183,7 +183,7 @@ Item {
 
     function applyWallpaperFile(fileName) {
         root.selectedWall = fileName
-        var shellBase = Qt.resolvedUrl(".").toString().replace(/^file:\/\//, "").replace(/\/$/, "")
+        var shellBase = Qt.resolvedUrl("../assets/wallpapers").toString().replace(/^file:\/\//, "").replace(/\/$/, "")
         actionRunner.command = [
             "sh", "-c",
             "for D in '" + shellBase + "' \"$HOME/Desktop/MINATO/MINATO-Shell\" \"$HOME/.config/MINATO/MINATO-Shell\"; do " +
@@ -252,7 +252,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: "ajustes.png"
+            source: "../assets/ajustes.png"
             fillMode: Image.PreserveAspectCrop
             opacity: 0.78
         }
@@ -576,7 +576,7 @@ Item {
 
                                     Image {
                                         anchors.fill: parent
-                                        source: modelData.file
+                                        source: "../assets/wallpapers/" + modelData.file
                                         fillMode: Image.PreserveAspectCrop
                                         asynchronous: true
                                     }

@@ -5,7 +5,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
 
 # Asegura permisos de ejecución en scripts Bash y Python del proyecto
-chmod +x "$DIR"/*.sh "$DIR"/scripts/*.sh "$DIR"/dock-manager.py 2>/dev/null || true
+chmod +x "$DIR"/*.sh "$DIR"/scripts/*.sh "$DIR"/scripts/*.py 2>/dev/null || true
 
 # Espera hasta 15s a que Wayland y D-Bus estén listos tras el login en Plasma
 RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
