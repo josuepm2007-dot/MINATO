@@ -1,0 +1,848 @@
+[
+  {
+    "name": "Brave Web Browser",
+    "originalName": "Brave Web Browser",
+    "icon": "brave-browser",
+    "command": [
+      "/usr/bin/brave-browser-stable"
+    ],
+    "desktopFile": "/usr/share/applications/brave-browser.desktop",
+    "wmClass": "brave-browser",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Sistema",
+    "keywords": "Navegador web brave-browser Sistema"
+  },
+  {
+    "name": "Cliente de correo Thunderbird",
+    "originalName": "Thunderbird Mail",
+    "icon": "/snap/thunderbird/current/meta/gui/thunderbird.png",
+    "command": [
+      "/snap/bin/thunderbird"
+    ],
+    "desktopFile": "/var/lib/snapd/desktop/applications/thunderbird_thunderbird.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Snap",
+    "keywords": "Thunderbird Mail Cliente de correo Email E-mail Newsgroup Feed RSS Email Correo electrónico Noticias Discusiones Mensajes Canales RSS thunderbird_thunderbird Snap"
+  },
+  {
+    "name": "Firefox",
+    "originalName": "Firefox",
+    "icon": "/snap/firefox/current/default256.png",
+    "command": [
+      "/snap/bin/firefox"
+    ],
+    "desktopFile": "/var/lib/snapd/desktop/applications/firefox_firefox.desktop",
+    "wmClass": "firefox_firefox",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Snap",
+    "keywords": "Navegador web Internet WWW Browser Web Explorer  firefox_firefox Snap"
+  },
+  {
+    "name": "KDE Connect",
+    "originalName": "KDE Connect",
+    "icon": "kdeconnect",
+    "command": [
+      "kdeconnect-app"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kdeconnect.app.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Sistema",
+    "keywords": "Sincronización de dispositivos org.kde.kdeconnect.app Sistema"
+  },
+  {
+    "name": "NeoChat",
+    "originalName": "NeoChat",
+    "icon": "org.kde.neochat",
+    "command": [
+      "neochat"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.neochat.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Sistema",
+    "keywords": "Cliente para Matrix org.kde.neochat Sistema"
+  },
+  {
+    "name": "Remmina",
+    "originalName": "Remmina",
+    "icon": "org.remmina.Remmina",
+    "command": [
+      "remmina-file-wrapper"
+    ],
+    "desktopFile": "/usr/share/applications/org.remmina.Remmina.desktop",
+    "wmClass": "org.remmina.Remmina",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Sistema",
+    "keywords": "Cliente de escritorio remoto remote desktop rdp vnc ssh spice  org.remmina.Remmina Sistema"
+  },
+  {
+    "name": "SMS de KDE Connect",
+    "originalName": "KDE Connect SMS",
+    "icon": "kdeconnect",
+    "command": [
+      "kdeconnect-sms"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kdeconnect.sms.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Sistema",
+    "keywords": "KDE Connect SMS Mensajes de texto org.kde.kdeconnect.sms Sistema"
+  },
+  {
+    "name": "WhatsApp",
+    "originalName": "WhatsApp",
+    "icon": "web-browser",
+    "command": [
+      "firefox",
+      "--new-window",
+      "https://web.whatsapp.com/"
+    ],
+    "desktopFile": "/home/jos_prrls/.local/share/applications/whatsapp.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Internet",
+    "source": "Local",
+    "keywords": "whatsapp Local"
+  },
+  {
+    "name": "Elisa",
+    "originalName": "Elisa",
+    "icon": "elisa",
+    "command": [
+      "elisa"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.elisa.desktop",
+    "wmClass": "elisa",
+    "terminal": false,
+    "category": "Multimedia",
+    "source": "Sistema",
+    "keywords": "Reproductor de música org.kde.elisa Sistema"
+  },
+  {
+    "name": "Haruna",
+    "originalName": "Haruna",
+    "icon": "haruna",
+    "command": [
+      "haruna"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.haruna.desktop",
+    "wmClass": "haruna",
+    "terminal": false,
+    "category": "Multimedia",
+    "source": "Sistema",
+    "keywords": "Reproductor multimedia org.kde.haruna Sistema"
+  },
+  {
+    "name": "Qrca",
+    "originalName": "Qrca",
+    "icon": "org.kde.qrca",
+    "command": [
+      "qrca"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.qrca.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Multimedia",
+    "source": "Sistema",
+    "keywords": "Escáner de códigos de barras org.kde.qrca Sistema"
+  },
+  {
+    "name": "Spotify",
+    "originalName": "Spotify",
+    "icon": "spotify-client",
+    "command": [
+      "spotify"
+    ],
+    "desktopFile": "/usr/share/applications/spotify.desktop",
+    "wmClass": "spotify",
+    "terminal": false,
+    "category": "Multimedia",
+    "source": "Sistema",
+    "keywords": "Music Player spotify Sistema"
+  },
+  {
+    "name": "Google Antigravity",
+    "originalName": "Google Antigravity",
+    "icon": "/home/jos_prrls/Applications/Antigravity-x64/resources/app.asar.unpacked/icon.ico",
+    "command": [
+      "/home/jos_prrls/Applications/Antigravity-x64/antigravity"
+    ],
+    "desktopFile": "/home/jos_prrls/.local/share/applications/antigravity.desktop",
+    "wmClass": "Antigravity",
+    "terminal": false,
+    "category": "Desarrollo",
+    "source": "Local",
+    "keywords": "antigravity Local"
+  },
+  {
+    "name": "Kate",
+    "originalName": "Kate",
+    "icon": "kate",
+    "command": [
+      "kate",
+      "-b"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kate.desktop",
+    "wmClass": "kate",
+    "terminal": false,
+    "category": "Desarrollo",
+    "source": "Sistema",
+    "keywords": "Editor de texto avanzado text txt editor programming programmer development developer code  texto editor programación programador desarrollo desarrollador código código fuente  org.kde.kate Sistema"
+  },
+  {
+    "name": "Visual Studio Code",
+    "originalName": "Visual Studio Code",
+    "icon": "vscode",
+    "command": [
+      "/usr/share/code/code"
+    ],
+    "desktopFile": "/usr/share/applications/com.microsoft.VSCode.desktop",
+    "wmClass": "com.microsoft.VSCode",
+    "terminal": false,
+    "category": "Desarrollo",
+    "source": "Sistema",
+    "keywords": "Text Editor vscode  com.microsoft.VSCode Sistema"
+  },
+  {
+    "name": "Gwenview",
+    "originalName": "Gwenview",
+    "icon": "gwenview",
+    "command": [
+      "gwenview"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.gwenview.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Gráficos",
+    "source": "Sistema",
+    "keywords": "Visor de imágenes org.kde.gwenview Sistema"
+  },
+  {
+    "name": "ImageMagick (color depth=q16)",
+    "originalName": "ImageMagick (color depth=q16)",
+    "icon": "display-im7.q16",
+    "command": [
+      "/usr/bin/display-im7.q16",
+      "-nostdin"
+    ],
+    "desktopFile": "/usr/share/applications/display-im7.q16.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Gráficos",
+    "source": "Sistema",
+    "keywords": "Image Slideshow View Transform Enhance F/X Special Effects  display-im7.q16 Sistema"
+  },
+  {
+    "name": "Inkscape",
+    "originalName": "Inkscape",
+    "icon": "org.inkscape.Inkscape",
+    "command": [
+      "inkscape"
+    ],
+    "desktopFile": "/usr/share/applications/org.inkscape.Inkscape.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Gráficos",
+    "source": "Sistema",
+    "keywords": "Editor de gráficos vectoriales image editor vector drawing  imagen, editor  vectorial  dibujo  org.inkscape.Inkscape Sistema"
+  },
+  {
+    "name": "LibreOffice Draw",
+    "originalName": "LibreOffice Draw",
+    "icon": "libreoffice-draw",
+    "command": [
+      "libreoffice",
+      "--draw"
+    ],
+    "desktopFile": "/usr/share/applications/libreoffice-draw.desktop",
+    "wmClass": "libreoffice-draw",
+    "terminal": false,
+    "category": "Gráficos",
+    "source": "Sistema",
+    "keywords": "Programa de dibujo Vector Schema Diagram Layout OpenDocument Graphics Microsoft Publisher Microsoft Visio Corel Draw cdr odg svg pdf vsd  libreoffice-draw Sistema"
+  },
+  {
+    "name": "Okular",
+    "originalName": "Okular",
+    "icon": "okular",
+    "command": [
+      "okular"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.okular.desktop",
+    "wmClass": "okular",
+    "terminal": false,
+    "category": "Gráficos",
+    "source": "Sistema",
+    "keywords": "Visor de documentos org.kde.okular Sistema"
+  },
+  {
+    "name": "Skanpage",
+    "originalName": "Skanpage",
+    "icon": "skanpage",
+    "command": [
+      "skanpage"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.skanpage.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Gráficos",
+    "source": "Sistema",
+    "keywords": "Aplicación para escanear documentos multipágina org.kde.skanpage Sistema"
+  },
+  {
+    "name": "LibreOffice",
+    "originalName": "LibreOffice",
+    "icon": "libreoffice-startcenter",
+    "command": [
+      "libreoffice"
+    ],
+    "desktopFile": "/usr/share/applications/libreoffice-startcenter.desktop",
+    "wmClass": "libreoffice-startcenter",
+    "terminal": false,
+    "category": "Oficina",
+    "source": "Sistema",
+    "keywords": "Programas de oficina libreoffice-startcenter Sistema"
+  },
+  {
+    "name": "LibreOffice Calc",
+    "originalName": "LibreOffice Calc",
+    "icon": "libreoffice-calc",
+    "command": [
+      "libreoffice",
+      "--calc"
+    ],
+    "desktopFile": "/usr/share/applications/libreoffice-calc.desktop",
+    "wmClass": "libreoffice-calc",
+    "terminal": false,
+    "category": "Oficina",
+    "source": "Sistema",
+    "keywords": "Hoja de cálculo Accounting Stats OpenDocument Spreadsheet Chart Microsoft Excel Microsoft Works OpenOffice Calc ods xls xlsx  libreoffice-calc Sistema"
+  },
+  {
+    "name": "LibreOffice Impress",
+    "originalName": "LibreOffice Impress",
+    "icon": "libreoffice-impress",
+    "command": [
+      "libreoffice",
+      "--impress"
+    ],
+    "desktopFile": "/usr/share/applications/libreoffice-impress.desktop",
+    "wmClass": "libreoffice-impress",
+    "terminal": false,
+    "category": "Oficina",
+    "source": "Sistema",
+    "keywords": "Presentación Slideshow Slides OpenDocument Presentation Microsoft PowerPoint Microsoft Works OpenOffice Impress odp ppt pptx  libreoffice-impress Sistema"
+  },
+  {
+    "name": "LibreOffice Math",
+    "originalName": "LibreOffice Math",
+    "icon": "libreoffice-math",
+    "command": [
+      "libreoffice",
+      "--math"
+    ],
+    "desktopFile": "/usr/share/applications/libreoffice-math.desktop",
+    "wmClass": "libreoffice-math",
+    "terminal": false,
+    "category": "Oficina",
+    "source": "Sistema",
+    "keywords": "Editor de fórmulas Equation OpenDocument Formula Formula odf MathML  libreoffice-math Sistema"
+  },
+  {
+    "name": "LibreOffice Writer",
+    "originalName": "LibreOffice Writer",
+    "icon": "libreoffice-writer",
+    "command": [
+      "libreoffice",
+      "--writer"
+    ],
+    "desktopFile": "/usr/share/applications/libreoffice-writer.desktop",
+    "wmClass": "libreoffice-writer",
+    "terminal": false,
+    "category": "Oficina",
+    "source": "Sistema",
+    "keywords": "Procesador de texto Text Letter Fax Document OpenDocument Text Microsoft Word Microsoft Works Lotus WordPro OpenOffice Writer CV odt doc docx rtf  libreoffice-writer Sistema"
+  },
+  {
+    "name": "KMahjongg",
+    "originalName": "KMahjongg",
+    "icon": "kmahjongg",
+    "command": [
+      "kmahjongg",
+      "-qwindowtitle",
+      "KMahjongg"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kmahjongg.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Juegos",
+    "source": "Sistema",
+    "keywords": "Solitario Mahjongg org.kde.kmahjongg Sistema"
+  },
+  {
+    "name": "KMines",
+    "originalName": "KMines",
+    "icon": "kmines",
+    "command": [
+      "kmines",
+      "-qwindowtitle",
+      "KMines"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kmines.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Juegos",
+    "source": "Sistema",
+    "keywords": "Juego similar al Buscaminas org.kde.kmines Sistema"
+  },
+  {
+    "name": "KPatience",
+    "originalName": "KPatience",
+    "icon": "kpat",
+    "command": [
+      "kpat",
+      "-qwindowtitle",
+      "KPatience"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kpat.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Juegos",
+    "source": "Sistema",
+    "keywords": "Juego de cartas Patience Aces up baker's dozen castle forty and eight forty-eight freecell gold grandfather grandfather's clock normandy klondike mod3 simple simon spider yukon  Ases arriba la docena del panadero castillo cuarenta y ocho celda libre oro el abuelo el reloj del abuelo normandía klondike mod3 simón fácil araña yukón  org.kde.kpat Sistema"
+  },
+  {
+    "name": "KSudoku",
+    "originalName": "KSudoku",
+    "icon": "ksudoku",
+    "command": [
+      "ksudoku",
+      "-qwindowicon",
+      "ksudoku",
+      "-qwindowtitle",
+      "KSudoku"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.ksudoku.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Juegos",
+    "source": "Sistema",
+    "keywords": "Juego de Sudoku org.kde.ksudoku Sistema"
+  },
+  {
+    "name": "Ark",
+    "originalName": "Ark",
+    "icon": "ark",
+    "command": [
+      "ark"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.ark.desktop",
+    "wmClass": "ark",
+    "terminal": false,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "Herramienta de archivado org.kde.ark Sistema"
+  },
+  {
+    "name": "KCalc",
+    "originalName": "KCalc",
+    "icon": "accessories-calculator",
+    "command": [
+      "kcalc"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kcalc.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "Calculadora científica org.kde.kcalc Sistema"
+  },
+  {
+    "name": "KCharSelect",
+    "originalName": "KCharSelect",
+    "icon": "accessories-character-map",
+    "command": [
+      "kcharselect",
+      "--qwindowtitle",
+      "KCharSelect"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kcharselect.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "Selector de caracteres org.kde.kcharselect Sistema"
+  },
+  {
+    "name": "KWrite",
+    "originalName": "KWrite",
+    "icon": "kwrite",
+    "command": [
+      "kwrite"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kwrite.desktop",
+    "wmClass": "kwrite",
+    "terminal": false,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "Editor de texto text txt editor note notepad  texto txt editor nota bloc de notas  org.kde.kwrite Sistema"
+  },
+  {
+    "name": "Selector de emojis",
+    "originalName": "Emoji Selector",
+    "icon": "preferences-desktop-emoticons",
+    "command": [
+      "plasma-emojier"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.plasma.emojier.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "Emoji Selector Selector de emojis characters unicode punctuation letters emoji emoticon symbols smiley face  caracteres unicode puntuación letras emoji emoticono símbolos carita sonrisa carita sonriente cara sonriente emoticón  org.kde.plasma.emojier Sistema"
+  },
+  {
+    "name": "Spectacle",
+    "originalName": "Spectacle",
+    "icon": "spectacle",
+    "command": [
+      "/usr/bin/spectacle"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.spectacle.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "Utilidad de capturas de pantalla snapshot capture print screenshot snipping snipping tool snip  captura capturar imprimir captura de pantalla pantallazo herramienta de recorte recorte recortar  org.kde.spectacle Sistema"
+  },
+  {
+    "name": "TeXInfo",
+    "originalName": "TeXInfo",
+    "icon": "dialog-information",
+    "command": [
+      "konsole",
+      "-e",
+      "info"
+    ],
+    "desktopFile": "/usr/share/applications/info.desktop",
+    "wmClass": "",
+    "terminal": true,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "TeXInfo Documentation info Sistema"
+  },
+  {
+    "name": "Vim",
+    "originalName": "Vim",
+    "icon": "gvim",
+    "command": [
+      "konsole",
+      "-e",
+      "vim"
+    ],
+    "desktopFile": "/usr/share/applications/vim.desktop",
+    "wmClass": "",
+    "terminal": true,
+    "category": "Utilidades",
+    "source": "Sistema",
+    "keywords": "Editor de texto Text editor  Texto editor  vim Sistema"
+  },
+  {
+    "name": "Centro de ayuda",
+    "originalName": "Help Center",
+    "icon": "help-browser",
+    "command": [
+      "khelpcenter"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.khelpcenter.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Help Center Centro de ayuda man info documentation handbook manual information  man info documentación manual información  org.kde.khelpcenter Sistema"
+  },
+  {
+    "name": "Centro de información",
+    "originalName": "Info Center",
+    "icon": "hwinfo",
+    "command": [
+      "kinfocenter"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kinfocenter.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Info Center Centro de información kinfocenter kinfocenter org.kde.kinfocenter Sistema"
+  },
+  {
+    "name": "Discover",
+    "originalName": "Discover",
+    "icon": "plasmadiscover",
+    "command": [
+      "plasma-discover"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.discover.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Centro de software program software store repository package add install uninstall remove update apps applications games flatpak snap addons add-ons firmware  programa software tienda repositorio paquete añadir agregar instalar desinstalar eliminar borrar actualizar apps aplicaciones juegos flatpak snap complementos añadidos firmware  org.kde.discover Sistema"
+  },
+  {
+    "name": "Dolphin",
+    "originalName": "Dolphin",
+    "icon": "org.kde.dolphin",
+    "command": [
+      "dolphin"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.dolphin.desktop",
+    "wmClass": "dolphin",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Gestor de archivos files file management file browsing samba network shares Explorer Finder  archivos gestión de archivos administración de archivos exploración de archivos samba recursos compartidos de red gestor de archivos administrador de archivos explorador buscador  org.kde.dolphin Sistema"
+  },
+  {
+    "name": "Driver Manager",
+    "originalName": "Driver Manager",
+    "icon": "emblem-system-symbolic",
+    "command": [
+      "kubuntu-driver-manager"
+    ],
+    "desktopFile": "/usr/share/applications/org.kubuntu.driver-manager.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "System Drivers Install Kubuntu Driver Manager kubuntu-driver-manager org.kubuntu.driver-manager Sistema"
+  },
+  {
+    "name": "Editor del menú",
+    "originalName": "Menu Editor",
+    "icon": "kmenuedit",
+    "command": [
+      "kmenuedit"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kmenuedit.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Menu Editor Editor del menú kmenuedit  kmenuedit  org.kde.kmenuedit Sistema"
+  },
+  {
+    "name": "Gestor de particiones de KDE",
+    "originalName": "KDE Partition Manager",
+    "icon": "partitionmanager",
+    "command": [
+      "partitionmanager"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.partitionmanager.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "KDE Partition Manager Editor de particiones partition disk  partición disco  org.kde.partitionmanager Sistema"
+  },
+  {
+    "name": "Htop",
+    "originalName": "Htop",
+    "icon": "htop",
+    "command": [
+      "konsole",
+      "-e",
+      "htop"
+    ],
+    "desktopFile": "/usr/share/applications/htop.desktop",
+    "wmClass": "",
+    "terminal": true,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Visor de procesos system process task htop Sistema"
+  },
+  {
+    "name": "Konsole",
+    "originalName": "Konsole",
+    "icon": "utilities-terminal",
+    "command": [
+      "konsole"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.konsole.desktop",
+    "wmClass": "konsole",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Terminal terminal console script run execute command command-line commandline cli bash sh shell zsh cmd command prompt terminal consola script guion guión lanzar ejecutar comando orden línea de órdenes línea de comandos cli bash sh shell intérprete zsh cmd introducción de órdenes org.kde.konsole Sistema"
+  },
+  {
+    "name": "KSystemLog",
+    "originalName": "KSystemLog",
+    "icon": "utilities-log-viewer",
+    "command": [
+      "pkexec",
+      "env",
+      "DISPLAY=$DISPLAY",
+      "XAUTHORITY=$XAUTHORITY",
+      "QT_STYLE_OVERRIDE=Breeze",
+      "ksystemlog",
+      "-qwindowtitle",
+      "KSystemLog"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.ksystemlog.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Visor de registros del sistema log logfile system messages system log kernel log authentication log X.org log journald log services logs Event Viewer eventvwr eventlog  registro archivo de registro mensajes del sistema registro del sistema registro del kernel registro de autenticación registro de X.org registro de journald registros de los servicios visor de eventos registro de eventos  org.kde.ksystemlog Sistema"
+  },
+  {
+    "name": "Kvantum Manager",
+    "originalName": "Kvantum Manager",
+    "icon": "kvantum",
+    "command": [
+      "kvantummanager"
+    ],
+    "desktopFile": "/usr/share/applications/kvantummanager.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "kvantummanager Sistema"
+  },
+  {
+    "name": "KWalletManager",
+    "originalName": "KWalletManager",
+    "icon": "kwalletmanager",
+    "command": [
+      "kwalletmanager5"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.kwalletmanager.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Gestor de contraseñas org.kde.kwalletmanager Sistema"
+  },
+  {
+    "name": "Manage Software",
+    "originalName": "Manage Software",
+    "icon": "kubuntu-manage-software",
+    "command": [
+      "kubuntu-manage-software"
+    ],
+    "desktopFile": "/usr/share/applications/org.kubuntu.manage-software.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "System Maintenance Software Manage Install org.kubuntu.manage-software Sistema"
+  },
+  {
+    "name": "Monitor del sistema",
+    "originalName": "System Monitor",
+    "icon": "utilities-system-monitor",
+    "command": [
+      "plasma-systemmonitor"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.plasma-systemmonitor.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "System Monitor Monitor del sistema task manager process cpu memory  tarea gestor proceso cpu memoria  org.kde.plasma-systemmonitor Sistema"
+  },
+  {
+    "name": "Preferencias del sistema",
+    "originalName": "System Settings",
+    "icon": "preferences-system",
+    "command": [
+      "systemsettings"
+    ],
+    "desktopFile": "/usr/share/applications/systemsettings.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "System Settings Preferencias del sistema systemsettings Preferencias del sistema systemsettings Sistema"
+  },
+  {
+    "name": "Startup Disk Creator",
+    "originalName": "Startup Disk Creator",
+    "icon": "usb-creator-kde",
+    "command": [
+      "usb-creator-kde"
+    ],
+    "desktopFile": "/usr/share/applications/usb-creator-kde.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Startup Disk Creator usb-creator-kde Sistema"
+  },
+  {
+    "name": "Synaptic Package Manager",
+    "originalName": "Synaptic Package Manager",
+    "icon": "synaptic",
+    "command": [
+      "synaptic-pkexec"
+    ],
+    "desktopFile": "/usr/share/applications/synaptic.desktop",
+    "wmClass": "synaptic",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Package Manager synaptic Sistema"
+  },
+  {
+    "name": "UXTerm",
+    "originalName": "UXTerm",
+    "icon": "mini.xterm",
+    "command": [
+      "uxterm"
+    ],
+    "desktopFile": "/usr/share/applications/debian-uxterm.desktop",
+    "wmClass": "UXTerm",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "shell prompt command commandline cmd  debian-uxterm Sistema"
+  },
+  {
+    "name": "XTerm",
+    "originalName": "XTerm",
+    "icon": "mini.xterm",
+    "command": [
+      "xterm"
+    ],
+    "desktopFile": "/usr/share/applications/debian-xterm.desktop",
+    "wmClass": "XTerm",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "shell prompt command commandline cmd  debian-xterm Sistema"
+  },
+  {
+    "name": "Centro de bienvenida",
+    "originalName": "Welcome Center",
+    "icon": "start-here-kde-plasma",
+    "command": [
+      "plasma-welcome"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.plasma-welcome.desktop",
+    "wmClass": "",
+    "terminal": false,
+    "category": "Otros",
+    "source": "Sistema",
+    "keywords": "Welcome Center Centro de bienvenida Welcome Wizard Onboarding Contribute Get involved  Bienvenida Asistente Incorporación Colaborar Implicarse  org.kde.plasma-welcome Sistema"
+  }
+]

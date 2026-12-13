@@ -1,0 +1,84 @@
+[
+  {
+    "name": "Spotify",
+    "icon": "spotify-client",
+    "command": [
+      "spotify"
+    ],
+    "desktopFile": "/usr/share/applications/spotify.desktop",
+    "wmClass": "spotify"
+  },
+  {
+    "name": "Konsole",
+    "icon": "utilities-terminal",
+    "command": [
+      "konsole"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.konsole.desktop",
+    "wmClass": "konsole"
+  },
+  {
+    "name": "Visual Studio Code",
+    "icon": "vscode",
+    "command": [
+      "/usr/share/code/code"
+    ],
+    "desktopFile": "/usr/share/applications/com.microsoft.VSCode.desktop",
+    "wmClass": "com.microsoft.VSCode"
+  },
+  {
+    "name": "Dolphin",
+    "originalName": "Dolphin",
+    "icon": "org.kde.dolphin",
+    "command": [
+      "dolphin"
+    ],
+    "desktopFile": "/usr/share/applications/org.kde.dolphin.desktop",
+    "wmClass": "dolphin",
+    "terminal": false,
+    "category": "Sistema",
+    "source": "Sistema",
+    "keywords": "Gestor de archivos files file management file browsing samba network shares Explorer Finder  archivos gestión de archivos administración de archivos exploración de archivos samba recursos compartidos de red gestor de archivos administrador de archivos explorador buscador  org.kde.dolphin Sistema"
+  },
+  {
+    "command": [
+      "kate",
+      "-b"
+    ],
+    "icon": "kate",
+    "name": "Kate",
+    "desktopFile": "/usr/share/applications/org.kde.kate.desktop",
+    "wmClass": "kate"
+  },
+  {
+    "name": "Configuración",
+    "icon": "preferences-system",
+    "command": [
+      "systemsettings"
+    ],
+    "desktopFile": "/usr/share/applications/systemsettings.desktop"
+  },
+  {
+    "command": [
+      "/snap/bin/firefox"
+    ],
+    "icon": "/snap/firefox/current/default256.png",
+    "name": "Firefox",
+    "desktopFile": "/var/lib/snapd/desktop/applications/firefox_firefox.desktop",
+    "wmClass": "firefox_firefox"
+  },
+  {
+    "name": "Google Antigravity",
+    "originalName": "Google Antigravity",
+    "icon": "/home/jos_prrls/Applications/Antigravity-x64/resources/app.asar.unpacked/icon.ico",
+    "command": [
+      "/home/jos_prrls/Applications/Antigravity-x64/antigravity"
+    ],
+    "desktopFile": "/home/jos_prrls/.local/share/applications/antigravity.desktop",
+    "wmClass": "Antigravity",
+    "terminal": false,
+    "category": "Desarrollo",
+    "source": "Local",
+    "keywords": "antigravity Local"
+  }
+]
